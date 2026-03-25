@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Test pushManager.subscribe() - Multiple Formatos</title>
+    <style>
+        body { font-family: 'Courier New', monospace; margin: 20px; background: #1a1a2e; color: #fff; }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { color: #00d4ff; text-align: center; }
+        .test { margin: 20px 0; padding: 15px; background: rgba(0,0,0,0.5); border-left: 4px solid #00d4ff; border-radius: 8px; }
+        .test h3 { margin: 0 0 10px 0; color: #00d4ff; }
+        button { background: #0066cc; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin: 5px 0; }
+        button:hover { background: #0055bb; }
+        button:disabled { background: #666; cursor: not-allowed; }
+        .output { margin-top: 10px; padding: 10px; background: #000; color: #0f0; border-radius: 4px; max-height: 300px; overflow-y: auto; font-size: 11px; white-space: pre-wrap; border: 1px solid #0f0; }
+        .success { color: #00ff00; font-weight: bold; }
+        .error { color: #ff4444; font-weight: bold; }
+        .warning { color: #ffcc00; }
+        .info-box { background: rgba(0, 150, 200, 0.1); padding: 15px; border-radius: 4px; border-left: 3px solid #00c8ff; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test: pushManager.subscribe() - Múltiples Formatos</h1>
+        
+        <div class="info-box">
+            <strong>Objetivo:</strong> Probar pushManager.subscribe() con 5 formatos diferentes de applicationServerKey
+            <br><strong>Requisito previo:</strong> El Service Worker debe estar ACTIVO
+            <br><strong>Permisos:</strong> Debes permitir notificaciones cuando se te pida
+        </div>
+        
+        <div class="test">
+            <h3>Diagnóstico Previo</h3>
+            <button onclick="preDiagnostics()">Verificar Requisitos</button>
+            <div id="outputDiag" class="output"></div>
+        </div>
+        
+        <hr style="border: 1px solid #333;">
+        
+        <div class="test">
+            <h3>Formato 1: Uint8Array Estándar (ACTUAL)</h3>
+            <p style="font-size: 12px; color: #888;">Método actual usado en push-notifications.js</p>
+            <button onclick="testFormat1()">Probar Formato 1</button>
+            <div id="output1" class="output"></div>
+        </div>
+        
+        <div class="test">
+            <h3>Formato 2: ArrayBuffer</h3>
+            <p style="font-size: 12px; color: #888;">Si el navegador espera ArrayBuffer en lugar de Uint8Array</p>
+            <button onclick="testFormat2()">Probar Formato 2</button>
+            <div id="output2" class="output"></div>
+        </div>
+        
+        <div class="test">
+            <h3>Formato 3: Array Clásico [n, n, n...]</h3>
+            <p style="font-size: 12px; color: #888;">Si el navegador espera un array clásico de números</p>
+            <button onclick="testFormat3()">Probar Formato 3</button>
+            <div id="output3" class="output"></div>
+        </div>
+        
+        <div class="test">
+            <h3>Formato 4: String base64 directo</h3>
+            <p style="font-size: 12px; color: #888;">Si el navegador acepta base64 directo sin conversión</p>
+            <button onclick="testFormat4()">Probar Formato 4</button>
+            <div id="output4" class="output"></div>
+        </div>
+        
+        <div class="test">
+            <h3>Formato 5: Uint8Array com copia explícita</h3>
+            <p style="font-size: 12px; color: #888;">Uint8Array pero con copia manual de bytes</p>
+            <button onclick="testFormat5()">Probar Formato 5</button>
+            <div id="output5" class="output"></div>
+        </div>
+        
+        <hr style="border: 1px solid #333;">
+        
+        <div class="test">
+            <h3>Resumen de Resultados</h3>
+            <button onclick="showSummary()">Ver Resumen</button>
+            <div id="outputSummary" class="output"></div>
+        </div>
+    </div>
+    
+    <script>
+        let results = {
+            format1: null,
+            format2: null,
+            format3: null,
+            format4: null,
+            format5: null,
+            vapidKey: null,
+            registration: null,
+            permsGranted: false
+        };
+        
+        function log(elemId, message) {
+            const elem = document.getElementById(elemId);
+            const timestamp = new Date().toLocaleTimeString();
+            elem.textContent += `[${timestamp}] ${message}\n`;
+            elem.scrollTop = elem.scrollHeight;
+        }
+        
+        async function preDiagnostics() {
+            const elemId = 'outputDiag';
+            document.getElementById(elemId).textContent = '';
+            log(elemId, '=== DIAGNÓSTICO PREVIO ===\n');
+            
+            try {
+                // 1. Permisos
+                const permission = Notification.permission;
+                log(elemId, `Permiso de notificación: ${permission}`);
+                
+                if (permission !== 'granted') {
+                    log(elemId, 'Solicitando permiso...');
+                    const result = await Notification.requestPermission();
+                    log(elemId, `Resultado: ${result}`);
+                    if (result !== 'granted') {
+                        throw new Error('Permiso denegado');
+                    }
+                    results.permsGranted = true;
+                } else {
+                    results.permsGranted = true;
+                }
+                
+                // 2. Service Worker
+                log(elemId, '\nVerificando Service Worker...');
+                const registrations = await navigator.serviceWorker.getRegistrations();
+                log(elemId, `Service Workers: ${registrations.length}`);
+                
+                if (registrations.length === 0) {
+                    throw new Error('No hay Service Worker registrado');
+                }
+                
+                const reg = registrations[0];
+                log(elemId, `Scope: ${reg.scope}`);
+                log(elemId, `Estado: ${reg.active ? 'ACTIVO' : reg.installing ? 'INSTALANDO' : 'PENDIENTE'}`);
+                
+                if (!reg.active) {
+                    throw new Error('Service Worker no está activo');
+                }
+                
+                results.registration = reg;
+                
+                // 3. VAPID Key
+                log(elemId, '\nCargando VAPID Key...');
+                const vapidResp = await fetch('api/vapid-key.php');
+                const vapidData = await vapidResp.json();
+                
+                if (!vapidData.success || !vapidData.publicKey) {
+                    throw new Error('No se pudo cargar VAPID key');
+                }
+                
+                results.vapidKey = vapidData.publicKey;
+                log(elemId, `VAPID Key: ${vapidData.publicKey.substring(0, 40)}... (${vapidData.publicKey.length} chars)`);
+                
+                log(elemId, '\n✓✓✓ TODOS LOS REQUISITOS CUMPLIDOS ✓✓✓');
+                log(elemId, 'Ahora puedes probar los diferentes formatos de applicationServerKey');
+                
+            } catch (e) {
+                log(elemId, `✗ ERROR: ${e.message}`);
+            }
+        }
+        
+        // Función auxiliar para convertir base64url a Uint8Array
+        function base64urlToUint8Array(str) {
+            const padding = '='.repeat((4 - str.length % 4) % 4);
+            const base64 = (str + padding).replace(/-/g, '+').replace(/_/g, '/');
+            const rawData = window.atob(base64);
+            const bytes = new Uint8Array(rawData.length);
+            for (let i = 0; i < rawData.length; i++) {
+                bytes[i] = rawData.charCodeAt(i);
+            }
+            return bytes;
+        }
+        
+        async function testFormat1() {
+            const elemId = 'output1';
+            document.getElementById(elemId).textContent = '';
+            
+            try {
+                if (!results.registration) {
+                    log(elemId, 'Primero debes hacer diagnóstico previo');
+                    return;
+                }
+                
+                log(elemId, '=== FORMATO 1: Uint8Array Estándar ===\n');
+                log(elemId, 'Este es el método actual');
+                
+                const applicationServerKey = base64urlToUint8Array(results.vapidKey);
+                log(elemId, `Type: ${applicationServerKey.constructor.name}`);
+                log(elemId, `Length: ${applicationServerKey.length} bytes`);
+                log(elemId, `instanceof Uint8Array: ${applicationServerKey instanceof Uint8Array}`);
+                
+                log(elemId, '\nLlamando pushManager.subscribe()...');
+                const subscription = await results.registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: applicationServerKey
+                });
+                
+                log(elemId, '✓✓✓ ÉXITO ✓✓✓');
+                log(elemId, `Endpoint: ${subscription.endpoint.substring(0, 60)}...`);
+                results.format1 = 'SUCCESS';
+                
+            } catch (e) {
+                log(elemId, `✗ ERROR: ${e.message}`);
+                results.format1 = `FAILED: ${e.message}`;
+            }
+        }
+        
+        async function testFormat2() {
+            const elemId = 'output2';
+            document.getElementById(elemId).textContent = '';
+            
+            try {
+                if (!results.registration) {
+                    log(elemId, 'Primero debes hacer diagnóstico previo');
+                    return;
+                }
+                
+                log(elemId, '=== FORMATO 2: ArrayBuffer ===\n');
+                
+                const uint8 = base64urlToUint8Array(results.vapidKey);
+                const applicationServerKey = uint8.buffer;
+                
+                log(elemId, `Type: ${applicationServerKey.constructor.name}`);
+                log(elemId, `ByteLength: ${applicationServerKey.byteLength} bytes`);
+                log(elemId, `instanceof ArrayBuffer: ${applicationServerKey instanceof ArrayBuffer}`);
+                
+                log(elemId, '\nLlamando pushManager.subscribe()...');
+                const subscription = await results.registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: applicationServerKey
+                });
+                
+                log(elemId, '✓✓✓ ÉXITO ✓✓✓');
+                log(elemId, `Endpoint: ${subscription.endpoint.substring(0, 60)}...`);
+                results.format2 = 'SUCCESS';
+                
+            } catch (e) {
+                log(elemId, `✗ ERROR: ${e.message}`);
+                results.format2 = `FAILED: ${e.message}`;
+            }
+        }
+        
+        async function testFormat3() {
+            const elemId = 'output3';
+            document.getElementById(elemId).textContent = '';
+            
+            try {
+                if (!results.registration) {
+                    log(elemId, 'Primero debes hacer diagnóstico previo');
+                    return;
+                }
+                
+                log(elemId, '=== FORMATO 3: Array Clásico [n, n, n...] ===\n');
+                
+                const uint8 = base64urlToUint8Array(results.vapidKey);
+                const applicationServerKey = Array.from(uint8);
+                
+                log(elemId, `Type: ${applicationServerKey.constructor.name}`);
+                log(elemId, `Length: ${applicationServerKey.length} elementos`);
+                log(elemId, `Primeros elementos: [${applicationServerKey.slice(0, 5).join(', ')}]`);
+                
+                log(elemId, '\nLlamando pushManager.subscribe()...');
+                const subscription = await results.registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: applicationServerKey
+                });
+                
+                log(elemId, '✓✓✓ ÉXITO ✓✓✓');
+                log(elemId, `Endpoint: ${subscription.endpoint.substring(0, 60)}...`);
+                results.format3 = 'SUCCESS';
+                
+            } catch (e) {
+                log(elemId, `✗ ERROR: ${e.message}`);
+                results.format3 = `FAILED: ${e.message}`;
+            }
+        }
+        
+        async function testFormat4() {
+            const elemId = 'output4';
+            document.getElementById(elemId).textContent = '';
+            
+            try {
+                if (!results.registration) {
+                    log(elemId, 'Primero debes hacer diagnóstico previo');
+                    return;
+                }
+                
+                log(elemId, '=== FORMATO 4: String base64 directo ===\n');
+                
+                const applicationServerKey = results.vapidKey;
+                
+                log(elemId, `Type: ${applicationServerKey.constructor.name}`);
+                log(elemId, `Length: ${applicationServerKey.length} caracteres`);
+                log(elemId, `Value: ${applicationServerKey.substring(0, 50)}...`);
+                
+                log(elemId, '\nLlamando pushManager.subscribe()...');
+                const subscription = await results.registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: applicationServerKey
+                });
+                
+                log(elemId, '✓✓✓ ÉXITO ✓✓✓');
+                log(elemId, `Endpoint: ${subscription.endpoint.substring(0, 60)}...`);
+                results.format4 = 'SUCCESS';
+                
+            } catch (e) {
+                log(elemId, `✗ ERROR: ${e.message}`);
+                results.format4 = `FAILED: ${e.message}`;
+            }
+        }
+        
+        async function testFormat5() {
+            const elemId = 'output5';
+            document.getElementById(elemId).textContent = '';
+            
+            try {
+                if (!results.registration) {
+                    log(elemId, 'Primero debes hacer diagnóstico previo');
+                    return;
+                }
+                
+                log(elemId, '=== FORMATO 5: Uint8Array con copia explícita ===\n');
+                
+                const padding = '='.repeat((4 - results.vapidKey.length % 4) % 4);
+                const base64 = (results.vapidKey + padding).replace(/-/g, '+').replace(/_/g, '/');
+                const rawData = window.atob(base64);
+                
+                // Copia explícita byte por byte en un nuevo Uint8Array
+                const applicationServerKey = new Uint8Array(rawData.length);
+                for (let i = 0; i < rawData.length; i++) {
+                    const byte = rawData.charCodeAt(i);
+                    applicationServerKey[i] = byte & 0xFF; // Ensure it's a valid byte
+                }
+                
+                log(elemId, `Type: ${applicationServerKey.constructor.name}`);
+                log(elemId, `Length: ${applicationServerKey.length} bytes`);
+                log(elemId, `Primera operación AND: ${rawData.charCodeAt(0)} → ${rawData.charCodeAt(0) & 0xFF}`);
+                
+                log(elemId, '\nLlamando pushManager.subscribe()...');
+                const subscription = await results.registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: applicationServerKey
+                });
+                
+                log(elemId, '✓✓✓ ÉXITO ✓✓✓');
+                log(elemId, `Endpoint: ${subscription.endpoint.substring(0, 60)}...`);
+                results.format5 = 'SUCCESS';
+                
+            } catch (e) {
+                log(elemId, `✗ ERROR: ${e.message}`);
+                results.format5 = `FAILED: ${e.message}`;
+            }
+        }
+        
+        function showSummary() {
+            const elemId = 'outputSummary';
+            document.getElementById(elemId).textContent = '';
+            
+            log(elemId, '=== RESUMEN DE RESULTADOS ===\n');
+            log(elemId, `Formato 1 (Uint8Array): ${results.format1 || 'No probado'}`);
+            log(elemId, `Formato 2 (ArrayBuffer): ${results.format2 || 'No probado'}`);
+            log(elemId, `Formato 3 (Array): ${results.format3 || 'No probado'}`);
+            log(elemId, `Formato 4 (String): ${results.format4 || 'No probado'}`);
+            log(elemId, `Formato 5 (Uint8Array copia): ${results.format5 || 'No probado'}`);
+            
+            const successCount = [results.format1, results.format2, results.format3, results.format4, results.format5]
+                .filter(r => r === 'SUCCESS').length;
+            
+            log(elemId, `\nFormatos exitosos: ${successCount}/5`);
+            
+            if (successCount === 0) {
+                log(elemId, '\n⚠️  NINGÚN FORMATO FUNCIONÓ');
+                log(elemId, 'Esto sugiere un problema profundo con la clave VAPID o el navegador');
+            } else if (successCount === 1) {
+                log(elemId, '\n✓ Solo uno de los formatos funcionó - ese es el que debes usar');
+            } else {
+                log(elemId, '\n✓ Múltiples formatos funcionan - el navegador es compatible');
+            }
+        }
+    </script>
+</body>
+</html>

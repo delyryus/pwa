@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Limpiar Base de Datos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:hover:not(:disabled) {
+            background: #c0392b;
+            box-shadow: 0 5px 20px rgba(231, 76, 60, 0.4);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ffffff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .btn:disabled .spinner {
+            display: block;
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 6px;
+            display: none;
+        }
+        
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .result h3 {
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .result-item {
+            margin: 8px 0;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="text-align: center; font-size: 32px; margin-bottom: 10px;">⚠️</div>
+        <h1>Limpiar Base de Datos</h1>
+        <p class="subtitle">Herramienta administrativa para resetear tablas</p>
+        
+        <div class="warning-box">
+            <strong>⚠️ ADVERTENCIA:</strong> Esta acción eliminará todos los registros en las tablas seleccionadas y no se puede deshacer. 
+            Los IDs serán reseteados a 1.
+        </div>
+        
+        <button class="btn btn-danger" onclick="limpiarAsignaciones()" id="btnAsignaciones">
+            <span class="spinner"></span>
+            <span id="textAsignaciones">🗑️ Limpiar Tabla Asignaciones</span>
+        </button>
+        
+        <button class="btn btn-danger" onclick="limpiarTicketsMantenimiento()" id="btnTickets">
+            <span class="spinner"></span>
+            <span id="textTickets">🗑️ Limpiar Tabla Tickets Mantenimiento</span>
+        </button>
+        
+        <button class="btn btn-danger" onclick="limpiarAmbas()" id="btnAmbas">
+            <span class="spinner"></span>
+            <span id="textAmbas">🗑️ Limpiar Ambas Tablas</span>
+        </button>
+        
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        async function ejecutarLimpieza(tabla) {
+            try {
+                const response = await fetch('/api/admin/usuarios.php?action=limpiar_tablas', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ tabla: tabla })
+                });
+
+                const text = await response.text();
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    mostrarResultado('error', '❌ Error de Respuesta', {
+                        error: 'Respuesta inválida del servidor',
+                        detalle: text.substring(0, 200)
+                    });
+                    return;
+                }
+
+                if (data.success) {
+                    mostrarResultado('success', '✅ Limpieza Completada', data);
+                } else {
+                    mostrarResultado('error', '❌ Error en Limpieza', data);
+                }
+
+            } catch (error) {
+                mostrarResultado('error', '❌ Error de Conexión', {
+                    error: error.message
+                });
+            }
+        }
+
+        function limpiarAsignaciones() {
+            if (confirm('¿Estás seguro de que deseas limpiar la tabla asignaciones?')) {
+                const btn = document.getElementById('btnAsignaciones');
+                btn.disabled = true;
+                document.getElementById('textAsignaciones').textContent = 'Limpiando...';
+                ejecutarLimpieza('asignaciones').finally(() => {
+                    btn.disabled = false;
+                    document.getElementById('textAsignaciones').textContent = '🗑️ Limpiar Tabla Asignaciones';
+                });
+            }
+        }
+
+        function limpiarTicketsMantenimiento() {
+            if (confirm('¿Estás seguro de que deseas limpiar la tabla de tickets de mantenimiento?')) {
+                const btn = document.getElementById('btnTickets');
+                btn.disabled = true;
+                document.getElementById('textTickets').textContent = 'Limpiando...';
+                ejecutarLimpieza('room_maintenance').finally(() => {
+                    btn.disabled = false;
+                    document.getElementById('textTickets').textContent = '🗑️ Limpiar Tabla Tickets Mantenimiento';
+                });
+            }
+        }
+
+        function limpiarAmbas() {
+            if (confirm('¿Estás seguro de que deseas limpiar AMBAS tablas? Esta acción no se puede deshacer.')) {
+                const btn = document.getElementById('btnAmbas');
+                btn.disabled = true;
+                document.getElementById('textAmbas').textContent = 'Limpiando...';
+                ejecutarLimpieza('ambas').finally(() => {
+                    btn.disabled = false;
+                    document.getElementById('textAmbas').textContent = '🗑️ Limpiar Ambas Tablas';
+                });
+            }
+        }
+
+        function mostrarResultado(tipo, titulo, data) {
+            const result = document.getElementById('result');
+            result.className = `result ${tipo}`;
+            
+            let html = `<h3>${titulo}</h3>`;
+            
+            if (tipo === 'success') {
+                html += `
+                    <div class="result-item">
+                        <strong>Mensaje:</strong> ${data.message}
+                    </div>
+                `;
+                if (data.registros_eliminados !== undefined) {
+                    html += `
+                        <div class="result-item">
+                            <strong>Registros Eliminados:</strong> ${data.registros_eliminados}
+                        </div>
+                    `;
+                }
+                if (data.tablas_limpiadas) {
+                    html += `
+                        <div class="result-item">
+                            <strong>Tablas Limpiadas:</strong> ${data.tablas_limpiadas.join(', ')}
+                        </div>
+                    `;
+                }
+            } else {
+                html += `<div class="result-item">${data.error || data.message || JSON.stringify(data)}</div>`;
+            }
+            
+            result.innerHTML = html;
+            result.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

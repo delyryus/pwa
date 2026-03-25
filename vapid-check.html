@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Verificar VAPID Key - Debug</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 1000px; margin: 0 auto; padding: 20px; background: #f5f5f5; }
+        .container { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h1 { color: #1a237e; }
+        .section { margin: 20px 0; padding: 15px; background: #f9f9f9; border-radius: 4px; border-left: 4px solid #1a237e; }
+        button { background: #1a237e; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin: 5px 5px 5px 0; }
+        button:hover { background: #0d1642; }
+        .output { background: #efefef; padding: 10px; border-radius: 4px; margin: 10px 0; max-height: 300px; overflow-y: auto; font-family: monospace; font-size: 12px; white-space: pre-wrap; word-break: break-all; }
+        .success { color: green; }
+        .error { color: red; }
+        .warning { color: orange; }
+        table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+        table td { padding: 8px; border: 1px solid #ddd; }
+        table td:first-child { font-weight: bold; width: 30%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Verificación VAPID Key</h1>
+        
+        <div class="section">
+            <h3>Chequeo Rápido</h3>
+            <button onclick="checkVapidInDB()">Verificar Clave en BD</button>
+            <div id="quickOutput" class="output"></div>
+        </div>
+        
+        <div class="section">
+            <h3>Verificar API /vapid-key.php</h3>
+            <button onclick="checkVapidAPI()">Verificar API</button>
+            <div id="apiOutput" class="output"></div>
+        </div>
+        
+        <div class="section">
+            <h3>Detalles Completos</h3>
+            <button onclick="getFullDetails()">Obtener Detalles</button>
+            <div id="detailsOutput" class="output"></div>
+        </div>
+
+        <div class="section">
+            <h3>Validación de Clave</h3>
+            <table id="validationTable">
+                <tr><td>Clave Pública Existe:</td><td id="pubExists">-</td></tr>
+                <tr><td>Longitud Clave Pública:</td><td id="pubLength">-</td></tr>
+                <tr><td>Es Base64URL válido:</td><td id="isBase64">-</td></tr>
+                <tr><td>Longitud Decodificada:</td><td id="decodedLength">-</td></tr>
+                <tr><td>VÁLIDA para Web Push:</td><td id="isValid">-</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function checkVapidInDB() {
+            const output = document.getElementById('quickOutput');
+            output.innerHTML = 'Verificando...\n';
+            
+            try {
+                const response = await fetch('api/push-diagnostics.php');
+                if (!response.ok) {
+                    output.innerHTML = `<span class="error">Error ${response.status}: ${response.statusText}</span>
+Nota: push-diagnostics.php requiere ser admin. Intenta con la API en su lugar.`;
+                    return;
+                }
+                
+                const data = await response.json();
+                
+                if (data.vapid_key) {
+                    const vk = data.vapid_key;
+                    let result = `VAPID Configuration:\n`;
+                    result += `  Configured: ${vk.configured ? '✓ SÍ' : '✗ NO'}\n`;
+                    if (vk.preview) result += `  Preview: ${vk.preview}\n`;
+                    if (vk.error) result += `  Error: ${vk.error}\n`;
+                    output.innerHTML = `<span class="${vk.configured ? 'success' : 'error'}">${result}</span>`;
+                } else {
+                    output.innerHTML = '<span class="error">No VAPID info in response</span>';
+                }
+            } catch (e) {
+                output.innerHTML = `<span class="error">Error: ${e.message}</span>`;
+            }
+        }
+        
+        async function checkVapidAPI() {
+            const output = document.getElementById('apiOutput');
+            output.innerHTML = 'Verificando...\n';
+            
+            try {
+                const response = await fetch('api/vapid-key.php');
+                const data = await response.json();
+                
+                let result = `Status: ${response.status}\n`;
+                result += `Success: ${data.success}\n`;
+                
+                if (data.publicKey) {
+                    result += `\nClave Pública:\n`;
+                    result += `  Primeros 60 chars: ${data.publicKey.substring(0, 60)}\n`;
+                    result += `  Últimos 20 chars: ...${data.publicKey.substring(data.publicKey.length - 20)}\n`;
+                    result += `  Longitud total: ${data.publicKey.length} chars\n`;
+                    
+                    // Validar
+                    validateVapidKey(data.publicKey);
+                    
+                    result += `\n✓ Clave devuelta correctamente`;
+                    output.innerHTML = `<span class="success">${result}</span>`;
+                } else {
+                    result += `\nError: ${data.error || 'Unknown error'}\n`;
+                    if (data.debug) {
+                        result += `Debug: ${JSON.stringify(data.debug, null, 2)}\n`;
+                    }
+                    output.innerHTML = `<span class="error">${result}</span>`;
+                }
+            } catch (e) {
+                output.innerHTML = `<span class="error">Error: ${e.message}</span>`;
+            }
+        }
+        
+        function validateVapidKey(key) {
+            const pubExists = document.getElementById('pubExists');
+            const pubLength = document.getElementById('pubLength');
+            const isBase64 = document.getElementById('isBase64');
+            const decodedLength = document.getElementById('decodedLength');
+            const isValid = document.getElementById('isValid');
+            
+            pubExists.textContent = key ? '✓ SÍ' : '✗ NO';
+            pubExists.className = key ? 'success' : 'error';
+            
+            pubLength.textContent = key.length + ' chars';
+            
+            const isValidBase64 = /^[A-Za-z0-9_-]+$/.test(key);
+            isBase64.textContent = isValidBase64 ? '✓ SÍ' : '✗ NO';
+            isBase64.className = isValidBase64 ? 'success' : 'error';
+            
+            try {
+                // Decodificar base64url
+                const padding = '='.repeat((4 - key.length % 4) % 4);
+                const base64 = (key + padding).replace(/-/g, '+').replace(/_/g, '/');
+                const decoded = atob(base64);
+                decodedLength.textContent = decoded.length + ' bytes';
+                
+                // P-256 public key debe ser 64 o 65 bytes
+                const valid = (decoded.length === 64 || decoded.length === 65) && isValidBase64;
+                isValid.textContent = valid ? '✓ SÍ - VÁLIDA' : '✗ NO - Inválida';
+                isValid.className = valid ? 'success' : 'error';
+            } catch (e) {
+                decodedLength.textContent = `Error: ${e.message}`;
+                decodedLength.className = 'error';
+                isValid.textContent = '✗ NO - Error decodificando';
+                isValid.className = 'error';
+            }
+        }
+        
+        async function getFullDetails() {
+            const output = document.getElementById('detailsOutput');
+            output.innerHTML = 'Obteniendo detalles...\n';
+            
+            try {
+                const vapidResponse = await fetch('api/vapid-key.php');
+                const vapidData = await vapidResponse.json();
+                
+                let details = `=== VAPID Key API Response ===\n`;
+                details += `Success: ${vapidData.success}\n`;
+                details += `Key length: ${vapidData.publicKey ? vapidData.publicKey.length : 'N/A'}\n`;
+                details += `API returned length field: ${vapidData.length || 'N/A'}\n`;
+                
+                if (vapidData.publicKey) {
+                    details += `\nClave (primeros 100 chars):\n${vapidData.publicKey.substring(0, 100)}\n`;
+                    details += `\n...últimos 40 chars:\n${vapidData.publicKey.substring(vapidData.publicKey.length - 40)}\n`;
+                } else {
+                    details += `\nError: ${vapidData.error}\n`;
+                    if (vapidData.debug) {
+                        details += `\nDebug Info:\n${JSON.stringify(vapidData.debug, null, 2)}\n`;
+                    }
+                }
+                
+                output.innerHTML = `<span class="${vapidData.success ? 'success' : 'error'}">${details}</span>`;
+            } catch (e) {
+                output.innerHTML = `<span class="error">Error: ${e.message}</span>`;
+            }
+        }
+    </script>
+</body>
+</html>

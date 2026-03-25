@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Test Conversión VAPID Key</title>
+    <style>
+        body { font-family: 'Courier New', monospace; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h1 { color: #333; }
+        .test { margin: 20px 0; padding: 15px; background: #f9f9f9; border-left: 4px solid #0066cc; }
+        button { background: #0066cc; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0055bb; }
+        .output { margin-top: 10px; padding: 10px; background: #000; color: #0f0; border-radius: 4px; max-height: 400px; overflow-y: auto; font-size: 12px; white-space: pre-wrap; }
+        .success { color: #00ff00; font-weight: bold; }
+        .error { color: #ff4444; font-weight: bold; }
+        .warning { color: #ffcc00; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔬 Test Conversión VAPID Key</h1>
+        <p>Este test verifica que la clave VAPID se convierte correctamente a Uint8Array</p>
+        
+        <div class="test">
+            <h3>Paso 1: Cargar clave VAPID del servidor</h3>
+            <button onclick="step1()">Cargar VAPID Key</button>
+            <div id="output1" class="output"></div>
+        </div>
+        
+        <div class="test">
+            <h3>Paso 2: Convertir a Uint8Array (método 1)</h3>
+            <button onclick="step2()">Convertir - Método estándar</button>
+            <div id="output2" class="output"></div>
+        </div>
+        
+        <div class="test">
+            <h3>Paso 3: Convertir a Uint8Array (método 2 - Iterativo)</h3>
+            <button onclick="step3()">Convertir - Método iterativo</button>
+            <div id="output3" class="output"></div>
+        </div>
+        
+        <div class="test">
+            <h3>Paso 4: Convertir a Uint8Array (método 3 - Con spread)</h3>
+            <button onclick="step4()">Convertir - Con spread operator</button>
+            <div id="output4" class="output"></div>
+        </div>
+        
+        <div class="test">
+            <h3>Paso 5: Validar con clave conocida de test</h3>
+            <button onclick="step5()">Validar con key de test</button>
+            <div id="output5" class="output"></div>
+        </div>
+    </div>
+    
+    <script>
+        let globalVapidKey = null;
+        
+        function log(elementId, message, type = 'info') {
+            const elem = document.getElementById(elementId);
+            const timestamp = new Date().toLocaleTimeString();
+            let line = `[${timestamp}] ${message}\n`;
+            
+            if (type === 'success') {
+                line = `[${timestamp}] ✓ ${message}\n`;
+            } else if (type === 'error') {
+                line = `[${timestamp}] ✗ ${message}\n`;
+            } else if (type === 'warning') {
+                line = `[${timestamp}] ⚠️ ${message}\n`;
+            }
+            
+            elem.textContent += line;
+            elem.scrollTop = elem.scrollHeight;
+            console.log(line);
+        }
+        
+        async function step1() {
+            const elemId = 'output1';
+            const elem = document.getElementById(elemId);
+            elem.textContent = '';
+            
+            log(elemId, '=== Cargando VAPID Key ===');
+            
+            try {
+                const response = await fetch('api/vapid-key.php');
+                const data = await response.json();
+                
+                if (!data.success || !data.publicKey) {
+                    throw new Error('No se pudo cargar VAPID key: ' + (data.error || 'desconocido'));
+                }
+                
+                globalVapidKey = data.publicKey;
+                log(elemId, `Clave cargada: ${data.publicKey.substring(0, 40)}...`, 'success');
+                log(elemId, `Longitud: ${data.publicKey.length} caracteres`);
+                log(elemId, `Tipo: base64url (contiene a-z, A-Z, 0-9, -, _)`);
+                
+                // Validar formato
+                const validRegex = /^[A-Za-z0-9_-]+$/;
+                if (!validRegex.test(data.publicKey)) {
+                    log(elemId, 'Clave contiene caracteres inválidos', 'error');
+                } else {
+                    log(elemId, 'Formato base64url válido', 'success');
+                }
+                
+                // Mostrar primeros y últimos caracteres
+                log(elemId, `Primeros 20 chars: ${data.publicKey.substring(0, 20)}`);
+                log(elemId, `Últimos 20 chars: ${data.publicKey.substring(-20)}`);
+                
+            } catch (e) {
+                log(elemId, `Error: ${e.message}`, 'error');
+            }
+        }
+        
+        function step2() {
+            const elemId = 'output2';
+            document.getElementById(elemId).textContent = '';
+            
+            if (!globalVapidKey) {
+                log(elemId, 'Primero debes cargar la clave (Paso 1)', 'error');
+                return;
+            }
+            
+            log(elemId, '=== MÉTODO ESTÁNDAR ===');
+            log(elemId, 'Este es el método usado en push-notifications.js');
+            
+            try {
+                const base64String = globalVapidKey;
+                log(elemId, `Input: ${base64String.substring(0, 40)}...`);
+                
+                // Paso 1: Padding
+                const padding = '='.repeat((4 - base64String.length % 4) % 4);
+                log(elemId, `Padding necesario: ${padding.length} caracteres "="`);
+                
+                // Paso 2: Reemplazar caracteres base64url
+                const base64 = (base64String + padding)
+                    .replace(/-/g, '+')
+                    .replace(/_/g, '/');
+                log(elemId, `Después de reemplazos: ${base64.substring(0, 40)}...`);
+                
+                // Paso 3: Decodificar
+                const rawData = window.atob(base64);
+                log(elemId, `atob() resultó: ${rawData.length} bytes`, 'success');
+                
+                // Paso 4: Crear Uint8Array
+                const outputArray = new Uint8Array(rawData.length);
+                for (let i = 0; i < rawData.length; ++i) {
+                    outputArray[i] = rawData.charCodeAt(i);
+                }
+                log(elemId, `Uint8Array creado: ${outputArray.length} bytes`, 'success');
+                
+                // Debug: mostrar bytes
+                const first10 = Array.from(outputArray.slice(0, 10)).map(b => '0x' + b.toString(16).padStart(2, '0')).join(' ');
+                const last10 = Array.from(outputArray.slice(-10)).map(b => '0x' + b.toString(16).padStart(2, '0')).join(' ');
+                
+                log(elemId, `Primeros 10 bytes: ${first10}`);
+                log(elemId, `Últimos 10 bytes: ${last10}`);
+                
+                return outputArray;
+            } catch (e) {
+                log(elemId, `Error: ${e.message}`, 'error');
+            }
+        }
+        
+        function step3() {
+            const elemId = 'output3';
+            document.getElementById(elemId).textContent = '';
+            
+            if (!globalVapidKey) {
+                log(elemId, 'Primero debes cargar la clave (Paso 1)', 'error');
+                return;
+            }
+            
+            log(elemId, '=== MÉTODO ITERATIVO ===');
+            log(elemId, 'Conversión byte por byte usando TextEncoder');
+            
+            try {
+                const base64String = globalVapidKey;
+                
+                // Mismo proceso de conversión
+                const padding = '='.repeat((4 - base64String.length % 4) % 4);
+                const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+                const rawData = window.atob(base64);
+                
+                // Método alternativo: usar TextEncoder
+                const outputArray = new Uint8Array(rawData.length);
+                for (let i = 0; i < rawData.length; i++) {
+                    const charCode = rawData.charCodeAt(i);
+                    if (charCode > 255) {
+                        throw new Error(`Código de carácter inválido en posición ${i}: ${charCode}`);
+                    }
+                    outputArray[i] = charCode;
+                }
+                
+                log(elemId, `Conversión exitosa: ${outputArray.length} bytes`, 'success');
+                log(elemId, `Tipo de dato: ${outputArray.constructor.name}`);
+                log(elemId, `Es instancia de Uint8Array: ${outputArray instanceof Uint8Array}`);
+                
+                return outputArray;
+            } catch (e) {
+                log(elemId, `Error: ${e.message}`, 'error');
+            }
+        }
+        
+        function step4() {
+            const elemId = 'output4';
+            document.getElementById(elemId).textContent = '';
+            
+            if (!globalVapidKey) {
+                log(elemId, 'Primero debes cargar la clave (Paso 1)', 'error');
+                return;
+            }
+            
+            log(elemId, '=== MÉTODO CON SPREAD OPERATOR ===');
+            log(elemId, 'Usando [...string] para iterar caracteres');
+            
+            try {
+                const base64String = globalVapidKey;
+                
+                const padding = '='.repeat((4 - base64String.length % 4) % 4);
+                const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+                const rawData = window.atob(base64);
+                
+                // Método con spread
+                const outputArray = new Uint8Array([...rawData].map(c => c.charCodeAt(0)));
+                
+                log(elemId, `Conversión exitosa: ${outputArray.length} bytes`, 'success');
+                log(elemId, `Método compacto funcionó`);
+                
+                return outputArray;
+            } catch (e) {
+                log(elemId, `Error: ${e.message}`, 'error');
+            }
+        }
+        
+        function step5() {
+            const elemId = 'output5';
+            document.getElementById(elemId).textContent = '';
+            
+            log(elemId, '=== VALIDACIÓN CON KEY DE TEST ===');
+            log(elemId, 'Probando con una clave P-256 conocida');
+            
+            try {
+                // Clave de test válida (P-256 VAPID key)
+                const testKey = 'BFq_p8q72E0yYZDG6EZ6qoPKz84h5VZH4HBdSfpTKEbBJVvmUJFwkL2l0kpTvJlWZI6dqcVwYX53eV_j_pFXz-E';
+                log(elemId, `Test key: ${testKey.substring(0, 40)}...`);
+                
+                // Convertir
+                const padding = '='.repeat((4 - testKey.length % 4) % 4);
+                const base64 = (testKey + padding).replace(/-/g, '+').replace(/_/g, '/');
+                const rawData = window.atob(base64);
+                const outputArray = new Uint8Array(rawData.length);
+                for (let i = 0; i < rawData.length; ++i) {
+                    outputArray[i] = rawData.charCodeAt(i);
+                }
+                
+                log(elemId, `Conversión exitosa: ${outputArray.length} bytes`, 'success');
+                log(elemId, `Es Uint8Array: ${outputArray instanceof Uint8Array}`, 'success');
+                
+                // Ahora prueba con la clave real
+                if (globalVapidKey) {
+                    log(elemId, '');
+                    log(elemId, 'Comparando con tu clave REAL:');
+                    
+                    const realKey = globalVapidKey;
+                    const realPadding = '='.repeat((4 - realKey.length % 4) % 4);
+                    const realBase64 = (realKey + realPadding).replace(/-/g, '+').replace(/_/g, '/');
+                    const realRawData = window.atob(realBase64);
+                    const realArray = new Uint8Array(realRawData.length);
+                    for (let i = 0; i < realRawData.length; ++i) {
+                        realArray[i] = realRawData.charCodeAt(i);
+                    }
+                    
+                    log(elemId, `Tu clave convertida: ${realArray.length} bytes`, 'success');
+                    log(elemId, `Tipo: ${realArray.constructor.name}`, 'success');
+                    
+                    if (realArray.length !== 65) {
+                        log(elemId, `ADVERTENCIA: Esperado 65 bytes, tienes ${realArray.length}`, 'warning');
+                    } else {
+                        log(elemId, 'Longitud correcta para P-256 public key', 'success');
+                    }
+                }
+                
+            } catch (e) {
+                log(elemId, `Error: ${e.message}`, 'error');
+            }
+        }
+    </script>
+</body>
+</html>

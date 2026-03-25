@@ -1,0 +1,420 @@
+
+=== 2026-03-20 20:44:27 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-20 20:45:34 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-20 20:45:35 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-20 20:46:23 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-20 20:46:55 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-20 20:47:28 ===
+METHOD: POST
+INPUT: {"action":"asignacion_personalizada","fecha":"2026-03-20","habitaciones":["0410","0411","0412","0414","0415","0505"],"camarista_id":"156","tipo_limpieza":"normal","hora_inicio":"09:00"}
+
+=== ASIGNACION_PERSONALIZADA ===
+Habitaciones: ["0410","0411","0412","0414","0415","0505"]
+Camarista: 156
+Tipo: normal, Hora base: 09:00
+Duración por habitación: 25 minutos
+  ✓ Hab. 0410 -> 09:00-09:25 (Camarista 156)
+  ✓ Hab. 0411 -> 09:25-09:50 (Camarista 156)
+  ✓ Hab. 0412 -> 09:50-10:15 (Camarista 156)
+  ✓ Hab. 0414 -> 10:15-10:40 (Camarista 156)
+  ✓ Hab. 0415 -> 10:40-11:05 (Camarista 156)
+  ✓ Hab. 0505 -> 11:05-11:30 (Camarista 156)
+
+=== 2026-03-20 20:47:32 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-20 20:48:28 ===
+METHOD: POST
+INPUT: {"action":"asignacion_personalizada","fecha":"2026-03-20","habitaciones":["0509","0511","0516","0518","0520","0522","0523","0707"],"camarista_id":"159","tipo_limpieza":"salida","hora_inicio":"09:00"}
+
+=== ASIGNACION_PERSONALIZADA ===
+Habitaciones: ["0509","0511","0516","0518","0520","0522","0523","0707"]
+Camarista: 159
+Tipo: salida, Hora base: 09:00
+Duración por habitación: 30 minutos
+  ✓ Hab. 0509 -> 09:00-09:30 (Camarista 159)
+  ✓ Hab. 0511 -> 09:30-10:00 (Camarista 159)
+  ✓ Hab. 0516 -> 10:00-10:30 (Camarista 159)
+  ✓ Hab. 0518 -> 10:30-11:00 (Camarista 159)
+  ✓ Hab. 0520 -> 11:00-11:30 (Camarista 159)
+  ✓ Hab. 0522 -> 11:30-12:00 (Camarista 159)
+  ✓ Hab. 0523 -> 12:00-12:30 (Camarista 159)
+  ✓ Hab. 0707 -> 12:30-13:00 (Camarista 159)
+
+=== 2026-03-20 20:48:32 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-20 20:49:26 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-20 20:49:49 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-20 20:50:09 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-20 20:50:14 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-20 20:50:17 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-20 20:50:24 ===
+METHOD: POST
+INPUT: {"id":1791,"camarista_id":150,"habitacion":"1211","fecha":"2026-03-20","hora_inicio":"09:00","hora_fin":"09:45","tipo_limpieza":"profunda","notas":"","comentarios_internos":""}
+POST - asignacionId: 1791, habitacion: 1211, camarista: 150
+UPDATE MODE - saltando validación de duplicado habitacion
+UPDATED: ID 1791 - Hab 1211 -> Camarista 150
+
+=== 2026-03-20 20:50:26 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-20 20:50:32 ===
+METHOD: POST
+INPUT: {"id":1731,"camarista_id":160,"habitacion":"0518","fecha":"2026-03-20","hora_inicio":"09:00","hora_fin":"09:30","tipo_limpieza":"salida","notas":"","comentarios_internos":""}
+POST - asignacionId: 1731, habitacion: 0518, camarista: 160
+UPDATE MODE - saltando validación de duplicado habitacion
+UPDATED: ID 1731 - Hab 0518 -> Camarista 160
+
+=== 2026-03-20 20:50:34 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-20 20:50:58 ===
+METHOD: POST
+INPUT: {"action":"asignar_ruta","ruta_id":"RUT-2026-03-20-PROFUNDA-002","camarista_id":151,"fecha":"2026-03-20"}
+RUTA ASIGNADA: RUT-2026-03-20-PROFUNDA-002 -> Camarista 151 (LAURA PATRICIA)
+
+=== 2026-03-20 20:51:00 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-20 21:11:57 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-20 21:13:24 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-20 21:15:19 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-20 22:37:26 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-20 22:51:13 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-21 21:52:35 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-22 14:10:14 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-22 14:12:49 ===
+METHOD: POST
+INPUT: {"action":"asignacion_personalizada","fecha":"2026-03-22","habitaciones":["0202","0205","0207","0209","0211","0212","0215","0217","0219","0221","0222"],"camarista_id":"150","tipo_limpieza":"normal","hora_inicio":"09:00"}
+
+=== ASIGNACION_PERSONALIZADA ===
+Habitaciones: ["0202","0205","0207","0209","0211","0212","0215","0217","0219","0221","0222"]
+Camarista: 150
+Tipo: normal, Hora base: 09:00
+Duración por habitación: 25 minutos
+
+=== 2026-03-22 14:13:22 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-22 16:42:06 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-22 16:42:18 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-22 16:42:30 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-22 16:42:34 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-22 16:42:37 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-22 16:42:48 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-22 20:28:42 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-23 22:07:38 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-23 22:08:12 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-23 22:08:16 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-23 22:08:18 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-23 22:08:18 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 01:23:58 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 01:26:33 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 01:26:42 ===
+METHOD: POST
+INPUT: {"id":121,"camarista_id":156,"habitacion":"0121","fecha":"2026-03-24","hora_inicio":"09:00","hora_fin":"09:25","tipo_limpieza":"normal","notas":"","comentarios_internos":""}
+POST - asignacionId: 121, habitacion: 0121, camarista: 156
+UPDATE MODE - saltando validación de duplicado habitacion
+UPDATED: ID 121 - Hab 0121 -> Camarista 156
+
+=== 2026-03-24 01:26:44 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 01:26:54 ===
+METHOD: POST
+INPUT: {"id":135,"camarista_id":156,"habitacion":"0121","fecha":"2026-03-24","hora_inicio":"09:25","hora_fin":"09:50","tipo_limpieza":"normal","notas":"","comentarios_internos":""}
+POST - asignacionId: 135, habitacion: 0121, camarista: 156
+UPDATE MODE - saltando validación de duplicado habitacion
+UPDATED: ID 135 - Hab 0121 -> Camarista 156
+
+=== 2026-03-24 01:26:56 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 01:26:56 ===
+METHOD: POST
+INPUT: {"id":178,"camarista_id":156,"habitacion":"0123","fecha":"2026-03-24","hora_inicio":"09:25","hora_fin":"09:50","tipo_limpieza":"normal","notas":"","comentarios_internos":""}
+POST - asignacionId: 178, habitacion: 0123, camarista: 156
+UPDATE MODE - saltando validación de duplicado habitacion
+UPDATED: ID 178 - Hab 0123 -> Camarista 156
+
+=== 2026-03-24 01:26:58 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 01:27:08 ===
+METHOD: POST
+INPUT: {"id":165,"camarista_id":160,"habitacion":"0406","fecha":"2026-03-24","hora_inicio":"09:00","hora_fin":"09:25","tipo_limpieza":"normal","notas":"","comentarios_internos":""}
+POST - asignacionId: 165, habitacion: 0406, camarista: 160
+UPDATE MODE - saltando validación de duplicado habitacion
+UPDATED: ID 165 - Hab 0406 -> Camarista 160
+
+=== 2026-03-24 01:27:10 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 01:27:11 ===
+METHOD: POST
+INPUT: {"id":138,"camarista_id":160,"habitacion":"0414","fecha":"2026-03-24","hora_inicio":"09:00","hora_fin":"09:25","tipo_limpieza":"normal","notas":"","comentarios_internos":""}
+POST - asignacionId: 138, habitacion: 0414, camarista: 160
+UPDATE MODE - saltando validación de duplicado habitacion
+UPDATED: ID 138 - Hab 0414 -> Camarista 160
+
+=== 2026-03-24 01:27:14 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 01:27:31 ===
+METHOD: POST
+INPUT: {"id":181,"camarista_id":152,"habitacion":"0609","fecha":"2026-03-24","hora_inicio":"09:00","hora_fin":"09:25","tipo_limpieza":"normal","notas":"","comentarios_internos":""}
+POST - asignacionId: 181, habitacion: 0609, camarista: 152
+UPDATE MODE - saltando validación de duplicado habitacion
+UPDATED: ID 181 - Hab 0609 -> Camarista 152
+
+=== 2026-03-24 01:27:34 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 01:27:39 ===
+METHOD: POST
+INPUT: {"id":126,"camarista_id":152,"habitacion":"0616","fecha":"2026-03-24","hora_inicio":"09:25","hora_fin":"09:50","tipo_limpieza":"normal","notas":"","comentarios_internos":""}
+POST - asignacionId: 126, habitacion: 0616, camarista: 152
+UPDATE MODE - saltando validación de duplicado habitacion
+UPDATED: ID 126 - Hab 0616 -> Camarista 152
+
+=== 2026-03-24 01:27:42 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 01:27:44 ===
+METHOD: POST
+INPUT: {"id":178,"camarista_id":154,"habitacion":"0123","fecha":"2026-03-24","hora_inicio":"09:00","hora_fin":"09:25","tipo_limpieza":"normal","notas":"","comentarios_internos":""}
+POST - asignacionId: 178, habitacion: 0123, camarista: 154
+UPDATE MODE - saltando validación de duplicado habitacion
+UPDATED: ID 178 - Hab 0123 -> Camarista 154
+
+=== 2026-03-24 01:27:46 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 01:27:48 ===
+METHOD: POST
+INPUT: {"id":126,"camarista_id":152,"habitacion":"0616","fecha":"2026-03-24","hora_inicio":"09:25","hora_fin":"09:50","tipo_limpieza":"normal","notas":"","comentarios_internos":""}
+POST - asignacionId: 126, habitacion: 0616, camarista: 152
+UPDATE MODE - saltando validación de duplicado habitacion
+UPDATED: ID 126 - Hab 0616 -> Camarista 152
+
+=== 2026-03-24 01:27:51 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 01:27:53 ===
+METHOD: POST
+INPUT: {"id":135,"camarista_id":154,"habitacion":"0121","fecha":"2026-03-24","hora_inicio":"09:25","hora_fin":"09:50","tipo_limpieza":"normal","notas":"","comentarios_internos":""}
+POST - asignacionId: 135, habitacion: 0121, camarista: 154
+UPDATE MODE - saltando validación de duplicado habitacion
+UPDATED: ID 135 - Hab 0121 -> Camarista 154
+
+=== 2026-03-24 01:27:55 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 01:28:38 ===
+METHOD: POST
+INPUT: {"id":127,"camarista_id":156,"habitacion":"0720","fecha":"2026-03-24","hora_inicio":"09:25","hora_fin":"09:50","tipo_limpieza":"normal","notas":"","comentarios_internos":""}
+POST - asignacionId: 127, habitacion: 0720, camarista: 156
+UPDATE MODE - saltando validación de duplicado habitacion
+UPDATED: ID 127 - Hab 0720 -> Camarista 156
+
+=== 2026-03-24 01:28:41 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 17:53:33 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 17:54:03 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 18:44:56 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 19:21:56 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 19:38:08 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 19:40:17 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 19:40:37 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 19:41:21 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 19:42:12 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 19:42:56 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 19:42:59 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 19:43:00 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 19:49:20 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 19:52:01 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 19:52:59 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 19:55:25 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 19:56:33 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 19:57:12 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 19:57:47 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 22:55:10 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 22:55:20 ===
+METHOD: GET
+INPUT: 
+
+=== 2026-03-24 22:55:26 ===
+METHOD: GET
+INPUT: 

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Guía: Debugging Error de Suscripción Push</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; max-width: 950px; margin: 0 auto; padding: 20px; background: #f5f5f5; }
+        .container { background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h1, h2 { color: #1a237e; }
+        h2 { border-bottom: 3px solid #1a237e; padding-bottom: 10px; margin-top: 30px; }
+        .step { background: #f9f9f9; padding: 15px; border-radius: 4px; margin: 20px 0; border-left: 4px solid #2196F3; }
+        .code { background: #efefef; padding: 10px; border-radius: 4px; font-family: monospace; font-size: 12px; margin: 10px 0; }
+        button { background: #1a237e; color: white; border: none; padding: 8px 15px; border-radius: 4px; font-size: 12px; cursor: pointer; }
+        .success { color: green; font-weight: bold; }
+        .error { color: red; font-weight: bold; }
+        .warning { color: orange; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        table th, table td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        table th { background: #f0f0f0; font-weight: bold; }
+        .info-box { background: #e3f2fd; padding: 15px; border-radius: 4px; border-left: 4px solid #2196F3; margin: 15px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Debugging: Error "Registration failed - push service error"</h1>
+        
+        <div class="info-box">
+            <strong>Información del Usuario:</strong><br>
+            ✓ Clave VAPID: Válida (87 chars, 65 bytes decodificados)<br>
+            ✓ BD: Claves guardadas correctamente<br>
+            ✗ Error: Falla al intentar suscribirse en navegador
+        </div>
+        
+        <h2>Paso 1: Habilitar Logging Completo</h2>
+        
+        <div class="step">
+            <h3>Abre la Consola del Navegador</h3>
+            <ul>
+                <li><strong>Chrome/Edge:</strong> F12 → pestaña "Console"</li>
+                <li><strong>Firefox:</strong> F12 → pestaña "Console"</li>
+                <li><strong>Safari:</strong> Cmd+Option+I → pestaña "Console"</li>
+            </ul>
+            
+            <h3>Borra los logs previos</h3>
+            <button onclick="clearConsole()">Limpiar Consola</button>
+            <div class="code">console.clear();</div>
+        </div>
+        
+        <h2>Paso 2: Intenta Suscribir con Logging Detallado</h2>
+        
+        <div class="step">
+            <h3>Abre la página de test:</h3>
+            <button onclick="openTest()">Abrir /push-test.html</button>
+            
+            <h3>Sigue estos pasos:</h3>
+            <ol>
+                <li>Ve a "4️⃣ Suscribirse a Notificaciones"</li>
+                <li>Presiona botón "Intentar Suscribir"</li>
+                <li><strong>Deja la consola abierta y visible</strong></li>
+                <li>Observa los logs en TIEMPO REAL</li>
+            </ol>
+        </div>
+        
+        <h2>Paso 3: Analiza los Logs</h2>
+        
+        <div class="step">
+            <h3>Busca estos patrones en la consola:</h3>
+            
+            <table>
+                <tr>
+                    <th>Qué esperar</th>
+                    <th>Qué significa si falla</th>
+                </tr>
+                <tr>
+                    <td><span class="success">[Push] ========== INICIANDO SUSCRIPCIÓN ==========</span></td>
+                    <td>Debe aparecer primero, si no: algo está muy mal</td>
+                </tr>
+                <tr>
+                    <td><span class="success">[Push] ✓ Permiso de notificación granted</span></td>
+                    <td>Si no aparece: el navegador bloqueó permisos</td>
+                </tr>
+                <tr>
+                    <td><span class="success">[Push] ✓ VAPID key cargada, longitud: 87</span></td>
+                    <td>Si es 0 o número incorrecto: problema al cargar desde BD</td>
+                </tr>
+                <tr>
+                    <td><span class="success">[Push] Service Workers encontrados: 1</span></td>
+                    <td>Si es 0: SW no registrado, recarga la página</td>
+                </tr>
+                <tr>
+                    <td><span class="success">[Push] SW Active: true</span></td>
+                    <td>Si es false: SW aún instalándose o hay problema</td>
+                </tr>
+                <tr>
+                    <td><span class="success">[Push] ✓ Clave convertida a Uint8Array, bytes: 65</span></td>
+                    <td>Si es diferente a 65: problema en conversión</td>
+                </tr>
+                <tr>
+                    <td><span class="success">[Push] 🔐 Llamando pushManager.subscribe()...</span></td>
+                    <td>Este es el punto donde falla, revisa si el siguiente aparece</td>
+                </tr>
+                <tr>
+                    <td><span class="success">[Push] ✓ Suscripción creada en navegador</span></td>
+                    <td>Si NO aparece: aquí está el error "push service error"</td>
+                </tr>
+            </table>
+        </div>
+        
+        <h2>Paso 4: Si Falla en pushManager.subscribe()</h2>
+        
+        <div class="step">
+            <h3>Posibles causas:</h3>
+            
+            <h4 class="error">1. Navegador en modo Incógnito/Privado</h4>
+            <p>Service Workers no funcionan en modo privado. Intenta en modo normal.</p>
+            
+            <h4 class="error">2. HTTPS requerido</h4>
+            <p>Web Push solo funciona en:</p>
+            <ul>
+                <li>✓ https://tu-sitio.com</li>
+                <li>✓ http://localhost (desarrollo)</li>
+                <li>✗ http://IP-sin-SSL</li>
+            </ul>
+            <p>Tu sitio: <strong><span id="currentProtocol"></span></strong></p>
+            
+            <h4 class="error">3. Claves VAPID incompatibles</h4>
+            <p>La private key en servidor no coincide con la public key.</p>
+            <p><strong>Solución:</strong> Ve a admin/vapid-config.php y regenera ambas claves juntas.</p>
+            
+            <h4 class="error">4. Problema con la clave decodificada</h4>
+            <p>Even though vapid-check.html dice que es válida, hay un problema.</p>
+            <p>Abre F12 Console y ejecuta:</p>
+            <div class="code">
+// Obtener la clave
+fetch('api/vapid-key.php').then(r => r.json()).then(d => {
+    console.log('Clave:', d.publicKey);
+    console.log('Longitud:', d.publicKey.length);
+    
+    // Intentar convertir
+    const p = '='.repeat((4 - d.publicKey.length % 4) % 4);
+    const b = (d.publicKey + p).replace(/-/g, '+').replace(/_/g, '/');
+    const raw = atob(b);
+    const arr = new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++) arr[i]=raw.charCodeAt(i);
+    
+    console.log('Array resultante:', arr);
+    console.log('Bytes:', arr.length);
+});
+            </div>
+        </div>
+        
+        <h2>Paso 5: Reporte al Soporte</h2>
+        
+        <div class="step">
+            <p>Si aún falla, copia-pega esta información del navegador:</p>
+            <button onclick="gatherDebugInfo()">Copiar Info de Debug</button>
+            <div class="code" id="debugInfo">Presiona botón arriba para generar info...</div>
+        </div>
+        
+        <h2>Solución Rápida: Regenerar Claves</h2>
+        
+        <div class="step">
+            <h3>Si sospechas que las claves están corruptas:</h3>
+            <ol>
+                <li>Ve a: <code>admin/vapid-config.php</code></li>
+                <li>Presiona: "Generar VAPID Keys"</li>
+                <li>Las nuevas claves se generarán y guardarán</li>
+                <li>Recarga padre (Ctrl+Shift+R)</li>
+                <li>Intenta suscribir de nuevo</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('currentProtocol').textContent = window.location.origin;
+        
+        function clearConsole() {
+            console.clear();
+            alert('Consola limpiada. Ahora intenta suscribir.');
+        }
+        
+        function openTest() {
+            window.open('/push-test.html', '_blank');
+        }
+        
+        function gatherDebugInfo() {
+            const info = {
+                url: window.location.origin,
+                protocol: window.location.protocol,
+                href: window.location.href,
+                useragent: navigator.userAgent.substring(0, 100),
+                storage: {
+                    localStorage: Object.keys(localStorage).length,
+                    sessionStorage: Object.keys(sessionStorage).length
+                },
+                serviceWorkers: 'Checking...'
+            };
+            
+            // Obtener info de SW
+            navigator.serviceWorker.getRegistrations().then(regs => {
+                info.serviceWorkers = regs.map(r => ({
+                    scope: r.scope,
+                    active: !!r.active,
+                    installing: !!r.installing
+                }));
+                
+                // Obtener info VAPID
+                return fetch('api/vapid-key.php').then(r => r.json());
+            }).then(data => {
+                info.vapid = {
+                    exists: !!data.publicKey,
+                    length: data.publicKey ? data.publicKey.length : 0,
+                    success: data.success
+                };
+                
+                const infoText = JSON.stringify(info, null, 2);
+                document.getElementById('debugInfo').textContent = infoText;
+                
+                // Copiar al portapapeles
+                navigator.clipboard.writeText(infoText).then(() => {
+                    alert('Info copiada al portapapeles');
+                });
+            });
+        }
+    </script>
+</body>
+</html>

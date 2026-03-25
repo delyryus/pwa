@@ -1,0 +1,504 @@
+/* =========================================
+   DARK MODE STYLES PARA INDEX.PHP
+   Mismos efectos que en los reportes
+   ========================================= */
+
+/* =========================================
+   KPI BOXES - ESTILOS MEJORADOS (como reportes)
+   ========================================= */
+.kpi-box {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border-left: 5px solid var(--primary);
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    min-width: 120px;
+    text-align: center;
+}
+
+.kpi-box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100px;
+    height: 100px;
+    background: radial-gradient(circle, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    transform: translate(30%, -30%);
+}
+
+.kpi-box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.kpi-box.active {
+    border-color: var(--primary);
+    background: linear-gradient(135deg, var(--light) 0%, var(--card-bg) 100%);
+    box-shadow: 0 8px 24px rgba(26, 35, 126, 0.2);
+}
+
+.kpi-icon {
+    font-size: 20px;
+    margin-bottom: 6px;
+    position: relative;
+    z-index: 2;
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    margin-right: auto;
+    background: rgba(26, 35, 126, 0.1);
+    color: var(--primary);
+}
+
+.kpi-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text-dark);
+    position: relative;
+    z-index: 2;
+    margin-bottom: 8px;
+}
+
+.kpi-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    position: relative;
+    z-index: 2;
+}
+
+/* Colores específicos por tipo de KPI */
+.kpi-vac {
+    border-left-color: #10b981;
+}
+
+.kpi-vac .kpi-icon {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+}
+
+.kpi-occ {
+    border-left-color: var(--primary);
+}
+
+.kpi-occ .kpi-icon {
+    background: rgba(26, 35, 126, 0.1);
+    color: var(--primary);
+}
+
+.kpi-di {
+    border-left-color: #f59e0b;
+}
+
+.kpi-di .kpi-icon {
+    background: rgba(245, 158, 11, 0.1);
+    color: #f59e0b;
+}
+
+.kpi-cl {
+    border-left-color: #06b6d4;
+}
+
+.kpi-cl .kpi-icon {
+    background: rgba(6, 182, 212, 0.1);
+    color: #06b6d4;
+}
+
+.kpi-ip {
+    border-left-color: #10b981;
+}
+
+.kpi-ip .kpi-icon {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+}
+
+.kpi-pu {
+    border-left-color: #8b5cf6;
+}
+
+.kpi-pu .kpi-icon {
+    background: rgba(139, 92, 246, 0.1);
+    color: #8b5cf6;
+}
+
+.kpi-oo {
+    border-left-color: #ef4444;
+}
+
+.kpi-oo .kpi-icon {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}
+
+.kpi-dnd {
+    border-left-color: #e83e8c;
+}
+
+.kpi-dnd .kpi-icon {
+    background: rgba(232, 62, 140, 0.1);
+    color: #e83e8c;
+}
+
+/* =========================================
+   DARK MODE - KPI BOXES
+   ========================================= */
+body.dark .kpi-box {
+    background: var(--card-bg);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+body.dark .kpi-box:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+body.dark .kpi-box.active {
+    background: linear-gradient(135deg, #3a3a4a 0%, var(--card-bg) 100%);
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+}
+
+body.dark .kpi-value {
+    color: #e4e4e7;
+}
+
+body.dark .kpi-title {
+    color: #a3a3a3;
+}
+
+body.dark .kpi-icon {
+    background: rgba(102, 126, 234, 0.15);
+    color: #667eea;
+}
+
+/* Colores específicos en dark mode */
+body.dark .kpi-vac .kpi-icon {
+    background: rgba(16, 185, 129, 0.15);
+    color: #6ee7b7;
+}
+
+body.dark .kpi-occ .kpi-icon {
+    background: rgba(102, 126, 234, 0.15);
+    color: #667eea;
+}
+
+body.dark .kpi-di .kpi-icon {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+}
+
+body.dark .kpi-cl .kpi-icon {
+    background: rgba(6, 182, 212, 0.15);
+    color: #22d3ee;
+}
+
+body.dark .kpi-ip .kpi-icon {
+    background: rgba(16, 185, 129, 0.15);
+    color: #6ee7b7;
+}
+
+body.dark .kpi-pu .kpi-icon {
+    background: rgba(139, 92, 246, 0.15);
+    color: #c4b5fd;
+}
+
+body.dark .kpi-oo .kpi-icon {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+}
+
+body.dark .kpi-dnd .kpi-icon {
+    background: rgba(232, 62, 140, 0.15);
+    color: #f472b6;
+}
+
+/* =========================================
+   SUMMARY PANEL
+   ========================================= */
+.summary-panel {
+    background: transparent;
+}
+
+body.dark .summary-panel {
+    background: transparent;
+}
+
+/* =========================================
+   FILTERS PANEL
+   ========================================= */
+.filters-panel {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    display: flex;
+    gap: 16px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.filter-group label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.filter-group select {
+    padding: 10px 14px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
+    color: var(--text-dark);
+    transition: all 0.3s ease;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a237e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 20px;
+    padding-right: 36px;
+}
+
+.filter-group select:hover {
+    border-color: var(--primary-light);
+    box-shadow: 0 2px 8px rgba(26, 35, 126, 0.1);
+}
+
+.filter-group select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(26, 35, 126, 0.15);
+}
+
+.btn-refresh {
+    padding: 10px 28px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #1565c0, #1976d2);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    align-self: flex-end;
+}
+
+.btn-refresh:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(26, 35, 126, 0.2);
+}
+
+body.dark .filters-panel {
+    background: var(--card-bg);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+body.dark .filter-group label {
+    color: #a3a3a3;
+}
+
+body.dark .filter-group select {
+    background: #3a3a3a;
+    border-color: #4a4a4a;
+    color: #e4e4e7;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667eea' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+}
+
+body.dark .filter-group select:hover {
+    background-color: #4a4a4a;
+    border-color: #5a5a5a;
+}
+
+body.dark .filter-group select:focus {
+    background-color: #3a3a3a;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+}
+
+body.dark .btn-refresh {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* =========================================
+   ROOMS GRID
+   ========================================= */
+.rooms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+}
+
+.room-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    border-left: 4px solid var(--border);
+    position: relative;
+    overflow: hidden;
+}
+
+.room-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 80px;
+    height: 80px;
+    background: radial-gradient(circle, rgba(102, 126, 234, 0.08) 0%, transparent 70%);
+    border-radius: 50%;
+    transform: translate(30%, -30%);
+}
+
+.room-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.room-floor {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    position: relative;
+    z-index: 2;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.room-number {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-dark);
+    position: relative;
+    z-index: 2;
+}
+
+.room-type {
+    font-size: 11px;
+    color: var(--text-muted);
+    position: relative;
+    z-index: 2;
+    text-transform: uppercase;
+}
+
+.room-card.status-di {
+    border-left-color: #f59e0b;
+}
+
+.room-card.status-cl {
+    border-left-color: #06b6d4;
+}
+
+.room-card.status-ins {
+    border-left-color: #10b981;
+}
+
+.room-card.status-pu {
+    border-left-color: #8b5cf6;
+}
+
+.room-card.status-oo {
+    border-left-color: #ef4444;
+}
+
+body.dark .room-card {
+    background: var(--card-bg);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+body.dark .room-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+body.dark .room-number {
+    color: #e4e4e7;
+}
+
+body.dark .room-type {
+    color: #a3a3a3;
+}
+
+/* =========================================
+   MODAL DARK MODE
+   ========================================= */
+body.dark #roomModal .modal {
+    background: var(--card-bg);
+}
+
+body.dark #roomModal .modal-header {
+    background: linear-gradient(135deg, #0d1642, #1a237e);
+    color: white;
+}
+
+body.dark #roomModal .modal-body {
+    background: var(--card-bg);
+}
+
+body.dark #roomModal .modal-footer {
+    background: #2d2d3a;
+    border-top: 1px solid #333;
+}
+
+body.dark #roomModal .detail-item {
+    background: #2d2d3a;
+    color: #e4e4e7;
+    border-color: #333;
+}
+
+body.dark #roomModal .detail-item .label {
+    color: #a3a3a3;
+}
+
+body.dark #roomModal .detail-item .value {
+    color: #e4e4e7;
+}
+
+body.dark #roomModal .guest-card {
+    background: linear-gradient(135deg, #2d3748, #2a3d54);
+    border-color: #333;
+}
+
+body.dark #roomModal .guest-card h3 {
+    color: #667eea;
+}
+
+body.dark #roomModal .guest-card .item {
+    color: #d1d5db;
+}
+
+body.dark #roomModal .camarista-card {
+    background: linear-gradient(135deg, #2d2d3a, #3a3a4a);
+    border-color: #444;
+}
+
+body.dark #roomModal .camarista-nombre {
+    color: #e4e4e7;
+}
+
+body.dark #roomModal .camarista-status {
+    color: #a3a3a3;
+}
+

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:wsa="http://schemas.xmlsoap.org/ws/2004/08/addressing"><soap:Header><wsa:Action>http://webservices.micros.com/ows/5.1/HouseKeeping.wsdl#FetchHouseKeepingRoomStatus</wsa:Action><wsa:MessageID>urn:uuid:00310062-0055-0403-000e-035e00390034</wsa:MessageID><wsa:To>http://apiviaggio.gnbhconsulting.com.mx/OWS_WS_51/housekeeping.asmx</wsa:To><OGHeader xmlns="http://webservices.micros.com/og/4.3/Core/" 
+    transactionID="07420959-0007-0431-0008-00005e000000" 
+    timeStamp="2026-03-24T22:55:30Z" 
+    primaryLangID="EN" 
+    channelValidation="false" 
+    terminalID="CHAWEB">
+    <Origin systemType="WEB" />
+    <Destination systemType="PMS" />
+    <Authentication>
+        <UserCredentials>
+            <UserName>SUPERVISOR</UserName>
+            <UserPassword>BETTERTHANV6</UserPassword>
+            <Domain>VGORM</Domain>
+            <SecurityId>CHA</SecurityId>
+        </UserCredentials>
+        <Licence><Key/></Licence>
+    </Authentication>
+</OGHeader></soap:Header><soap:Body><FetchHouseKeepingRoomStatusRequest xmlns="http://webservices.micros.com/ows/5.1/HouseKeeping.wsdl"><HotelReference chainCode="CHA" hotelCode="VGORM" /><Criteria/></FetchHouseKeepingRoomStatusRequest></soap:Body></soap:Envelope>

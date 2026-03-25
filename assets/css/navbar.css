@@ -1,0 +1,315 @@
+/* =========================================
+   NAVBAR.CSS - Estilos centralizados del navbar
+   Usa variables CSS globales de variables.css
+   ========================================= */
+
+/* Reset Bootstrap para botones en navbar */
+.navbar-user button,
+.navbar-user a.btn-icon {
+    font-weight: 400 !important;
+    text-transform: none !important;
+    letter-spacing: normal !important;
+}
+
+/* =========================================
+   MAIN NAVBAR
+   ========================================= */
+.main-navbar {
+    background: linear-gradient(135deg, var(--primary, #1a237e) 0%, var(--primary-light, #3949ab) 100%);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+body.dark .main-navbar {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: white;
+    font-weight: 700;
+    font-size: 18px;
+    text-decoration: none;
+}
+
+.navbar-brand i {
+    font-size: 24px;
+}
+
+.navbar-brand span {
+    color: white;
+}
+
+.navbar-menu {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    margin: 0 24px;
+}
+
+.navbar-menu a {
+    color: rgba(255,255,255,0.85);
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.navbar-menu a:hover {
+    background: rgba(255,255,255,0.15);
+    color: white;
+}
+
+.navbar-menu a.active {
+    background: rgba(255,255,255,0.25);
+    color: white;
+    font-weight: 600;
+}
+
+/* =========================================
+   NAVBAR USER SECTION
+   ========================================= */
+.navbar-user {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.user-info {
+    color: rgba(255,255,255,0.9);
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    color: white;
+}
+
+.user-name {
+    font-weight: 600;
+    color: white;
+}
+
+.user-role {
+    font-size: 12px;
+    color: rgba(255,255,255,0.8);
+}
+
+/* =========================================
+   NAVBAR BUTTONS
+   ========================================= */
+.navbar-user .btn-icon {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: white !important;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    padding: 0 !important;
+    margin: 0;
+    text-decoration: none;
+    line-height: 1;
+}
+
+.navbar-user .btn-icon:hover {
+    background: rgba(255,255,255,0.25);
+    transform: translateY(-2px);
+    color: white !important;
+    text-decoration: none;
+}
+
+.navbar-user .btn-icon:active {
+    transform: translateY(0);
+}
+
+.navbar-user .btn-icon:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.3);
+}
+
+.navbar-user .btn-icon i {
+    color: white !important;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* =========================================
+   NAVBAR BADGE
+   ========================================= */
+.nav-badge {
+    background: #ff4444;
+    color: white;
+    border-radius: 12px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 20px;
+    text-align: center;
+}
+
+.nav-link-with-badge {
+    position: relative;
+}
+
+/* Badge en campanita de notificaciones */
+.notification-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #ff4444;
+    color: white;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(26, 35, 126, 1);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.btn-notifications {
+    position: relative;
+}
+
+/* =========================================
+   DARK MODE - NAVBAR
+   ========================================= */
+/* Estilos de dark mode para .main-navbar en toda la aplicación */
+
+body.dark .main-navbar {
+    background: linear-gradient(135deg, #1a1a2e 0%, #2d2d44 100%) !important;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.5) !important;
+}
+
+body.dark .main-navbar * {
+    color: #f3f4f6 !important;
+}
+
+body.dark .main-navbar .navbar-brand,
+body.dark .main-navbar .navbar-brand span {
+    color: #e0e0e0 !important;
+}
+
+body.dark .main-navbar .navbar-menu a {
+    color: rgba(224,224,224,0.8) !important;
+}
+
+body.dark .main-navbar .navbar-menu a:hover {
+    background: rgba(255,255,255,0.15) !important;
+    color: #fff !important;
+}
+
+body.dark .main-navbar .navbar-menu a.active {
+    background: rgba(255,255,255,0.2) !important;
+    color: #fff !important;
+}
+
+body.dark .main-navbar .user-info {
+    color: rgba(224,224,224,0.9) !important;
+}
+
+body.dark .main-navbar .user-name {
+    color: #e0e0e0 !important;
+}
+
+body.dark .main-navbar .user-role {
+    color: rgba(224,224,224,0.8) !important;
+}
+
+body.dark .main-navbar .user-avatar {
+    background: rgba(255,255,255,0.15) !important;
+}
+
+body.dark .btn-icon {
+    background: rgba(255,255,255,0.1) !important;
+    color: #e0e0e0 !important;
+}
+
+body.dark .btn-icon i {
+    color: #e0e0e0 !important;
+}
+
+body.dark .btn-icon:hover {
+    background: rgba(255,255,255,0.2) !important;
+    color: #fff !important;
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+@media (max-width: 992px) {
+    .navbar-menu {
+        display: none !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .main-navbar {
+        padding: 0 16px;
+        height: 60px;
+    }
+
+    .navbar-brand {
+        font-size: 16px;
+        gap: 8px;
+    }
+
+    .navbar-brand i {
+        font-size: 20px;
+    }
+
+    .user-info {
+        font-size: 12px;
+    }
+
+    .user-avatar {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+    }
+
+    .btn-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+    }
+}

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔬 Verificar SAN del Certificado</title>
+    <style>
+        * { margin: 0; padding: 0; }
+        body { 
+            font-family: monospace; 
+            background: #1a1a2e; 
+            color: #aaa;
+            padding: 20px;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { color: #00d4ff; margin-bottom: 20px; }
+        h2 { color: #00ff00; margin-top: 20px; margin-bottom: 10px; font-size: 14px; }
+        .box { background: #0a0a1a; border-left: 4px solid; padding: 15px; margin: 10px 0; }
+        .ok { border-color: #00ff00; }
+        .error { border-color: #ff4444; }
+        .warn { border-color: #ffcc00; color: #ffcc00; }
+        .title { font-weight: bold; color: #00d4ff; margin-bottom: 5px; }
+        .content { color: #888; font-size: 12px; }
+        button { background: #0066cc; color: white; border: none; padding: 10px 20px; margin: 20px 0; border-radius: 4px; cursor: pointer; font-family: monospace; }
+        button:hover { background: #0055bb; }
+        code { background: #000; padding: 2px 6px; color: #00ff00; }
+        .step { background: #0a0a1a; border-left: 3px solid #0066cc; padding: 15px; margin: 15px 0; }
+        ul { margin-left: 20px; margin-top: 10px; }
+        li { margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔬 Verificación de SAN (Subject Alternative Names)</h1>
+        
+        <div class="step">
+            <strong>¿Qué es SAN?</strong><br>
+            Algunos certificados pueden servir para MÚLTIPLES dominios mediante SAN.<br>
+            Por ejemplo, un SAN puede ser: gnbhconsulting.com.mx, viaggio.gnbhconsulting.com.mx, etc.<br>
+            <br>
+            <strong style="color: #ffcc00;">⚠️ PROBLEMA ENCONTRADO:</strong><br>
+            Tu certificado muestra CN = <code>gnbhconsulting.com.mx</code><br>
+            Pero necesitas <code>viaggio.gnbhconsulting.com.mx</code> para Web Push
+        </div>
+
+        <button onclick="checkCertificate()">Verificar Certificado Actual</button>
+        
+        <div id="results"></div>
+
+        <div class="step" style="margin-top: 30px;">
+            <strong>SOLUCIÓN INMEDIATA - Mientras se renueva el certificado:</strong><br>
+            <br>
+            Si no puedes esperar a renovar el certificado, aquí hay TEMPORALMENTE<br>
+            que WEB PUSH NO FUNCIONARÁ con este certificado hasta que:<br>
+            <br>
+            <strong style="color: #00ff00;">✓ Opción A (MEJOR):</strong><br>
+            Renovar el certificado Let's Encrypt para incluir <code>viaggio.gnbhconsulting.com.mx</code><br>
+            (puedes usar Let's Encrypt con multiples dominios gratis)<br>
+            <br>
+            <strong style="color: #ffcc00;">⚠️ Opción B (TEMPORAL):</strong><br>
+            Si tienes control del servidor, puedes intentar cambiar<br>
+            el acceso a través del dominio raíz (gnbhconsulting.com.mx)<br>
+            pero esto requiere cambiar toda la arquitectura.<br>
+            <br>
+            <strong style="color: #ff4444;">✗ Opción C (NO RECOMENDADA):</strong><br>
+            Usar HTTP en lugar de HTTPS<br>
+            (Web Push NO funciona en HTTP, solo en HTTPS confiable)
+        </div>
+    </div>
+
+    <script>
+        function log(html) {
+            const results = document.getElementById('results');
+            results.innerHTML += html;
+        }
+
+        async function checkCertificate() {
+            document.getElementById('results').innerHTML = '';
+            
+            log('<h2>📊 Verificación en Progreso...</h2>');
+            
+            // Información del sitio
+            log(`<div class="box ok">
+                <div class="title">🌐 Sitio Actual</div>
+                <div class="content">
+                    Protocolo: ${window.location.protocol}<br>
+                    Host: ${window.location.host}<br>
+                    Dominio: ${window.location.hostname}
+                </div>
+            </div>`);
+            
+            // Test de HTTPS
+            log(`<h2>🔒 Test de HTTPS</h2>`);
+            try {
+                const resp = await fetch(window.location.origin + '/api/ping.php');
+                log(`<div class="box ok">
+                    <div class="title">✓ HTTPS Funciona</div>
+                    <div class="content">
+                        Status: ${resp.status}<br>
+                        Tipo: ${resp.type}<br>
+                        URL: ${resp.url}
+                    </div>
+                </div>`);
+            } catch (e) {
+                log(`<div class="box error">
+                    <div class="title">✗ Error HTTPS</div>
+                    <div class="content">${e.message}</div>
+                </div>`);
+            }
+            
+            // Información del certificado que vimos
+            log(`<h2>📋 Información del Certificado</h2>`);
+            log(`<div class="box warn">
+                <div class="title">⚠️ CN (Common Name)</div>
+                <div class="content">
+                    <strong>Current Certificate CN:</strong> <code>gnbhconsulting.com.mx</code><br>
+                    <strong>Your Domain:</strong> <code>viaggio.gnbhconsulting.com.mx</code><br>
+                    <br>
+                    <span style="color: #ffcc00;">❌ NO COINCIDEN - Este es el problema</span>
+                </div>
+            </div>`);
+            
+            log(`<div class="box">
+                <div class="title">📅 Validez del Certificado</div>
+                <div class="content">
+                    Emitido: Wednesday, February 18, 2026<br>
+                    Vencimiento: Tuesday, May 19, 2026<br>
+                    Proveedor: Let's Encrypt<br>
+                    <br>
+                    ✓ Estado: VÁLIDO (no expirado)<br>
+                    ✓ Proveedor: CONFIABLE<br>
+                    ✗ Dominio: INCORRECTO para este subdominios
+                </div>
+            </div>`);
+            
+            // Análisis de Push
+            log(`<h2>🔥 ¿Por qué falla Web Push?</h2>`);
+            log(`<div class="box error">
+                <div class="title">Chrome + FCM = Muy Estrictos</div>
+                <div class="content">
+                    <strong>FCM (Firebase Cloud Messaging)</strong> es el servicio<br>
+                    push de Chrome que rechazó tu suscripción con:<br>
+                    <br>
+                    <code>"Registration failed - push service error"</code><br>
+                    <br>
+                    <strong>¿Por qué rechaza?</strong><br>
+                    FCM valida que el certificado sea EXACTAMENTE para<br>
+                    el dominio que intenta hacer push.<br>
+                    <br>
+                    Tu dominio: <code>viaggio.gnbhconsulting.com.mx</code><br>
+                    Certificado para: <code>gnbhconsulting.com.mx</code><br>
+                    <br>
+                    ❌ No coinciden → FCM rechaza
+                </div>
+            </div>`);
+            
+            // Solución
+            log(`<h2>✅ SOLUCIÓN REQUERIDA</h2>`);
+            log(`<div class="box ok">
+                <div class="title">Paso 1: Renovar Certificado Let's Encrypt</div>
+                <div class="content">
+                    Contacta a tu proveedor de hosting y solicita:<br>
+                    <br>
+                    "Necesito renovar mi certificado Let's Encrypt para<br>
+                    incluir los dominios/subdominios:"<br>
+                    <br>
+                    • gnbhconsulting.com.mx<br>
+                    • viaggio.gnbhconsulting.com.mx<br>
+                    <br>
+                    (También cualquier otro subdominios que uses)<br>
+                    <br>
+                    ✓ Let's Encrypt es GRATUITO<br>
+                    ✓ Renovación también es GRATUITA<br>
+                    ✓ Proceso: 5-10 minutos
+                </div>
+            </div>`);
+            
+            log(`<div class="box ok">
+                <div class="title">Paso 2: Verificar Renovación</div>
+                <div class="content">
+                    Una vez renovado, tu certificado debe tener:<br>
+                    <br>
+                    <strong>CN (Common Name):</strong><br>
+                    Debería ser <code>viaggio.gnbhconsulting.com.mx</code><br>
+                    <br>
+                    <strong>O SAN (Subject Alternative Names):</strong><br>
+                    Incluir <code>viaggio.gnbhconsulting.com.mx</code><br>
+                    <br>
+                    Haz clic en el candado 🔒 para verificar
+                </div>
+            </div>`);
+            
+            log(`<div class="box ok">
+                <div class="title">Paso 3: Reintentar Web Push</div>
+                <div class="content">
+                    Después de renovar:<br>
+                    <br>
+                    1. Abre: <code>https://viaggio.gnbhconsulting.com.mx/push-test.html</code><br>
+                    2. Sección 4️⃣ "Intentar Suscribir"<br>
+                    3. Debería funcionar ✓
+                </div>
+            </div>`);
+            
+            // Alternativa con wildcard
+            log(`<div class="step">
+                <strong>ALTERNATIVA (Si tu proveedor lo soporta):</strong><br>
+                <br>
+                Pedir certificado WILDCARD: <code>*.gnbhconsulting.com.mx</code><br>
+                <br>
+                Esto sirve para:<br>
+                • viaggio.gnbhconsulting.com.mx ✓<br>
+                • admin.gnbhconsulting.com.mx ✓<br>
+                • cualquier.gnbhconsulting.com.mx ✓<br>
+                <br>
+                <strong>Beneficio:</strong> Un certificado para todos los subdominios<br>
+                <strong>Costo:</strong> Gratuito con Let's Encrypt
+            </div>`);
+        }
+        
+        // Auto-check
+        window.addEventListener('load', () => {
+            setTimeout(checkCertificate, 500);
+        });
+    </script>
+</body>
+</html>

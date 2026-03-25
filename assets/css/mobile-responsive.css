@@ -1,0 +1,292 @@
+/* =========================================
+   MOBILE RESPONSIVE - SOLO PARA CELULARES
+   Mejoras visuales específicas para bajo viewport
+   NO AFECTA DESKTOP
+   ========================================= */
+
+/* Prevenir scroll horizontal en celulares */
+@media (max-width: 768px) {
+    html, body {
+        overflow-x: hidden;
+        width: 100%;
+        max-width: 100vw;
+    }
+    
+    * {
+        max-width: 100%;
+    }
+}
+
+/* MÓVIL: Ajustes agresivos para pantallas <500px */
+@media (max-width: 500px) {
+    /* =========================================
+       PAGE LAYOUT
+       ========================================= */
+    html, body {
+        overflow-x: hidden;
+        width: 100%;
+    }
+    
+    /* =========================================
+       PAGE HEADER
+       ========================================= */
+    .page-header {
+        margin-bottom: 16px;
+        padding: 0 12px;
+        gap: 8px;
+    }
+    
+    .page-title {
+        font-size: 18px;
+        gap: 8px;
+    }
+    
+    .page-title i {
+        font-size: 22px;
+    }
+    
+    .header-actions {
+        gap: 6px;
+    }
+    
+    /* =========================================
+       FILTERS - SUPER COMPACTOS
+       ========================================= */
+    .filters-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        margin-bottom: 16px;
+        padding: 0 12px;
+    }
+    
+    .filter-group {
+        width: 100%;
+        gap: 4px;
+    }
+    
+    .filter-group label {
+        font-size: 11px;
+        margin-bottom: 2px;
+    }
+    
+    .filter-select,
+    .filters-card input[type="date"] {
+        width: 100%;
+        padding: 8px 10px;
+        font-size: 13px;
+        min-width: unset;
+        border-radius: 6px;
+        height: 36px;
+        background-size: 16px;
+        background-position: right 6px center;
+        padding-right: 28px;
+    }
+    
+    .filter-btn {
+        width: 100%;
+        padding: 10px 16px;
+        font-size: 13px;
+        height: 36px;
+        margin: 0;
+    }
+    
+    /* =========================================
+       KPI GRID - COMPACTO
+       ========================================= */
+    .kpi-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 16px;
+        padding: 0 8px;
+    }
+    
+    .kpi-card {
+        padding: 12px;
+        border-radius: 10px;
+        border-left: 3px solid var(--primary);
+        gap: 8px;
+    }
+    
+    .kpi-card::before {
+        display: none; /* Remover gradiente de fondo */
+    }
+    
+    .kpi-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+        line-height: 32px;
+    }
+    
+    .kpi-value {
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1;
+    }
+    
+    .kpi-label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* =========================================
+       BUTTONS
+       ========================================= */
+    .btn {
+        padding: 10px 16px;
+        font-size: 13px;
+        border-radius: 8px;
+    }
+    
+    .btn-sm {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+    
+    /* =========================================
+       TABLES
+       ========================================= */
+    .table-container {
+        font-size: 12px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 0 8px;
+    }
+    
+    table {
+        font-size: 12px;
+    }
+    
+    th, td {
+        padding: 8px 6px;
+    }
+    
+    /* =========================================
+       CARDS & SECTIONS
+       ========================================= */
+    .section-card,
+    .analysis-box,
+    .card {
+        padding: 12px;
+        margin-bottom: 12px;
+        padding: 0 8px;
+    }
+    
+    .section-card {
+        border-radius: 10px;
+    }
+    
+    /* =========================================
+       GRIDS
+       ========================================= */
+    .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 0 8px;
+    }
+    
+    /* =========================================
+       TOGGLE GROUP
+       ========================================= */
+    .toggle-group {
+        font-size: 12px;
+        gap: 4px;
+        padding: 2px;
+        border-radius: 8px;
+    }
+    
+    .toggle-btn {
+        padding: 6px 10px;
+        font-size: 12px;
+        border-radius: 6px;
+        gap: 4px;
+    }
+    
+    /* =========================================
+       MAIN CONTAINER - PADDING REDUCIDO
+       ========================================= */
+    .main-container {
+        padding: 16px 0;
+        max-width: 100%;
+    }
+    
+    /* =========================================
+       NAVBAR - FIJO EN LA PARTE SUPERIOR
+       ========================================= */
+    .main-navbar,
+    .pwa-mobile-top-bar,
+    .admin-navbar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        z-index: 9999 !important;
+    }
+    
+    /* Agregar espacio en el contenido para que no se solape con navbar */
+    main.main-content {
+        padding-top: 70px;
+    }
+    
+    /* =========================================
+       ICONS
+       ========================================= */
+    .icon-sm {
+        font-size: 14px;
+    }
+    
+    .icon-md {
+        font-size: 20px;
+    }
+    
+    /* =========================================
+       SPACING RESPONSIVE
+       ========================================= */
+    h1, .h1 { font-size: 18px; margin-bottom: 12px; }
+    h2, .h2 { font-size: 16px; margin-bottom: 10px; }
+    h3, .h3 { font-size: 14px; margin-bottom: 8px; }
+    
+    p { font-size: 13px; line-height: 1.4; }
+    
+    /* =========================================
+       ROOM CARDS (Si aplica)
+       ========================================= */
+    .room-card {
+        padding: 10px;
+        border-radius: 8px;
+        gap: 8px;
+    }
+    
+    .room-number {
+        font-size: 18px;
+    }
+    
+    .room-status {
+        font-size: 11px;
+    }
+}
+
+/* EXTRA PEQUEÑO: <380px (iPhones viejos) */
+@media (max-width: 380px) {
+    .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .page-title {
+        font-size: 16px;
+    }
+    
+    .kpi-value {
+        font-size: 18px;
+    }
+    
+    .filter-select,
+    .filters-card input[type="date"] {
+        font-size: 12px;
+        padding: 6px 8px;
+    }
+}

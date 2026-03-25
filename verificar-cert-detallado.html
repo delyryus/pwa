@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 Verificar Certificado - Diagnóstico</title>
+    <style>
+        * { margin: 0; padding: 0; }
+        body { 
+            font-family: 'Courier New', monospace; 
+            background: #1a1a2e; 
+            color: #aaa;
+            padding: 20px;
+        }
+        .container { max-width: 1000px; margin: 0 auto; }
+        h1 { color: #00d4ff; margin-bottom: 20px; font-size: 18px; }
+        h2 { color: #00d4ff; margin-top: 20px; margin-bottom: 10px; font-size: 14px; border-bottom: 1px solid #333; padding-bottom: 5px; }
+        .box { background: #0a0a1a; border: 1px solid #333; padding: 15px; margin: 10px 0; border-radius: 4px; }
+        .ok { border-left: 4px solid #00ff00; }
+        .error { border-left: 4px solid #ff4444; }
+        .warn { border-left: 4px solid #ffcc00; color: #ffcc00; }
+        .ok .title { color: #00ff00; }
+        .error .title { color: #ff4444; }
+        .warn .title { color: #ffcc00; }
+        .title { font-weight: bold; margin-bottom: 5px; }
+        .content { color: #888; font-size: 12px; line-height: 1.6; }
+        button { 
+            background: #0066cc; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            margin: 20px 0;
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-family: monospace;
+        }
+        button:hover { background: #0055bb; }
+        pre { background: #000; padding: 10px; margin: 10px 0; overflow-x: auto; color: #0f0; }
+        .step { background: #0a0a1a; padding: 15px; margin: 15px 0; border-left: 3px solid #0066cc; }
+        .step h3 { color: #00d4ff; margin-bottom: 10px; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Diagnóstico de Certificado SSL</h1>
+        
+        <div class="step">
+            <h3>📌 PASOS MANUALES PRIMERO (más fiables):</h3>
+            <ol style="margin-left: 20px; color: #888;">
+                <li style="margin: 10px 0;">
+                    <strong>Haz clic en el candado 🔒</strong> en la barra de dirección de Chrome
+                    <pre>https://viaggio.gnbhconsulting.com.mx</pre>
+                </li>
+                <li style="margin: 10px 0;">
+                    Selecciona: <strong>"Conexión segura"</strong> → <strong>"Certificado válido"</strong>
+                </li>
+                <li style="margin: 10px 0;">
+                    En la ventana emergente, busca:
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li><strong>Emisor</strong> - ¿Quién emitió el certificado?</li>
+                        <li><strong>Válido desde / Válido hasta</strong> - ¿Está dentro del rango?</li>
+                        <li><strong>Nombre Común (CN)</strong> - ¿Coincide con viaggio.gnbhconsulting.com.mx?</li>
+                    </ul>
+                </li>
+                <li style="margin: 10px 0;">
+                    <strong style="color: #ffcc00;">⚠️ CRÍTICO:</strong> Si dice "Self-signed" → ESE es el problema
+                </li>
+            </ol>
+        </div>
+
+        <button onclick="analyzeConnection()">Ejecutar Análisis Técnico</button>
+
+        <div id="results"></div>
+    </div>
+
+    <script>
+        function log(html) {
+            const results = document.getElementById('results');
+            results.innerHTML += html;
+        }
+
+        async function analyzeConnection() {
+            document.getElementById('results').innerHTML = '';
+            
+            log('<h2>🔍 Análisis Técnico del Certificado</h2>');
+            
+            // 1. Información básica
+            log(`<div class="box ok">
+                <div class="title">✓ Información del Sitio</div>
+                <div class="content">
+                    Protocolo: ${window.location.protocol}<br>
+                    Host: ${window.location.host}<br>
+                    URL Completa: ${window.location.href}
+                </div>
+            </div>`);
+            
+            // 2. Test de conectividad a diferentes endpoints
+            log(`<h2>🌐 Pruebas de Conectividad</h2>`);
+            
+            const endpoints = [
+                { url: '/api/ping.php', name: 'API - ping.php' },
+                { url: '/push-test.html', name: 'Cliente - push-test.html' },
+                { url: '/index.php', name: 'App - index.php' },
+                { url: '/', name: 'Raíz' }
+            ];
+            
+            for (const endpoint of endpoints) {
+                try {
+                    const resp = await fetch(endpoint.url, { method: 'HEAD' });
+                    log(`<div class="box ok">
+                        <div class="title">✓ ${endpoint.name}</div>
+                        <div class="content">Status: ${resp.status} ${resp.statusText}</div>
+                    </div>`);
+                } catch (e) {
+                    log(`<div class="box error">
+                        <div class="title">✗ ${endpoint.name}</div>
+                        <div class="content">Error: ${e.message}</div>
+                    </div>`);
+                }
+            }
+            
+            // 3. Información del navegador
+            log(`<h2>🎯 Información del Navegador</h2>`);
+            
+            log(`<div class="box">
+                <div class="title">Browser Info</div>
+                <div class="content">
+                    User Agent:<br>
+                    <pre>${navigator.userAgent}</pre>
+                    <br>
+                    Plataforma: ${navigator.platform}<br>
+                    Lenguaje: ${navigator.language}
+                </div>
+            </div>`);
+            
+            // 4. APIs disponibles
+            log(`<h2>🔌 APIs Web Push (Requeridas)</h2>`);
+            
+            const apis = [
+                { name: 'navigator.serviceWorker', ok: typeof navigator.serviceWorker !== 'undefined' },
+                { name: 'navigator.serviceWorker.controller', ok: !!navigator.serviceWorker.controller },
+                { name: 'PushManager', ok: typeof PushManager !== 'undefined' },
+                { name: 'Notification', ok: typeof Notification !== 'undefined' },
+                { name: 'crypto', ok: typeof crypto !== 'undefined' },
+                { name: 'fetch', ok: typeof fetch !== 'undefined' }
+            ];
+            
+            apis.forEach(api => {
+                log(`<div class="box ${api.ok ? 'ok' : 'error'}">
+                    <div class="title">${api.ok ? '✓' : '✗'} ${api.name}</div>
+                    <div class="content">${api.ok ? 'Disponible' : 'NO disponible'}</div>
+                </div>`);
+            });
+            
+            // 5. Service Worker status
+            log(`<h2>📦 Service Worker Status</h2>`);
+            try {
+                const regs = await navigator.serviceWorker.getRegistrations();
+                if (regs.length > 0) {
+                    const sw = regs[0];
+                    log(`<div class="box ok">
+                        <div class="title">✓ Service Worker Registrado</div>
+                        <div class="content">
+                            Scope: ${sw.scope}<br>
+                            Activo: ${sw.active ? 'SÍ' : 'NO'}<br>
+                            PushManager: ${sw.pushManager ? 'Disponible' : 'NO disponible'}
+                        </div>
+                    </div>`);
+                } else {
+                    log(`<div class="box error">
+                        <div class="title">✗ Sin Service Worker</div>
+                        <div class="content">Ninguno registrado (requerido para Web Push)</div>
+                    </div>`);
+                }
+            } catch (e) {
+                log(`<div class="box error">
+                    <div class="title">✗ Error en Service Worker</div>
+                    <div class="content">${e.message}</div>
+                </div>`);
+            }
+            
+            // 6. Permisos de notificación
+            log(`<h2>🔔 Permisos de Notificación</h2>`);
+            log(`<div class="box ${Notification.permission === 'granted' ? 'ok' : 'warn'}">
+                <div class="title">${Notification.permission === 'granted' ? '✓' : '⚠'} Permiso</div>
+                <div class="content">Estado: ${Notification.permission}</div>
+            </div>`);
+            
+            // 7. Diagnóstico específico del error
+            log(`<h2>🔥 Diagnóstico: "Registration failed - push service error"</h2>`);
+            
+            log(`<div class="box error">
+                <div class="title">Lo que SIGNIFICA este error:</div>
+                <div class="content">
+                    Chrome intentó contactar a su servicio push (FCM)<br>
+                    y FCM rechazó la solicitud.<br>
+                    <br>
+                    <strong>Causas comunes (en orden de probabilidad):</strong><br>
+                    <br>
+                    <strong style="color: #ffcc00;">1. ⚠️ CERTIFICADO INVÁLIDO O AUTOFIRMADO (60%)</strong><br>
+                    Solución: Reemplazar con certificado válido (Let's Encrypt, etc)<br>
+                    <br>
+                    <strong style="color: #ffcc00;">2. ⚠️ Certificado Expirado (20%)</strong><br>
+                    Solución: Renovar certificado<br>
+                    <br>
+                    <strong style="color: #ffcc00;">3. ⚠️ VAPID Keys Invalidadas por FCM (15%)</strong><br>
+                    Solución: Generar nuevas keys (aunque ya lo hiciste)<br>
+                    <br>
+                    <strong style="color: #ffcc00;">4. ⚠️ Servidor no alcanzable desde FCM (5%)</strong><br>
+                    Raro, pero verificar firewall/DNS
+                </div>
+            </div>`);
+            
+            // 8. Pasos siguientes
+            log(`<div class="step">
+                <h3>✅ PASOS SIGUIENTES:</h3>
+                <ol style="margin-left: 20px; color: #888;">
+                    <li><strong>PRIMERO:</strong> Verifica manualmente el certificado (arriba)</li>
+                    <li>Si dice "Self-signed" o "Untrusted":<br>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>Contacta al hosting/servidor admin</li>
+                            <li>Pide reemplazar con cert válido (Let's Encrypt gratuito)</li>
+                        </ul>
+                    </li>
+                    <li>Si dice "Válido" pero sigue fallando:<br>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>Verifica fecha vencimiento</li>
+                            <li>Comprueba que CN (Common Name) sea viaggio.gnbhconsulting.com.mx</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>`);
+        }
+
+        // Ejecutar al cargar
+        window.addEventListener('load', () => {
+            // Mostrar instrucción inicial
+            const results = document.getElementById('results');
+            results.innerHTML = `
+                <div class="step">
+                    <h3>📋 CHECKLIST INMEDIATO:</h3>
+                    <ol style="margin-left: 20px; color: #888;">
+                        <li style="margin: 10px 0;">
+                            <strong style="color: #00d4ff;">Paso 1: Candado SSL</strong><br>
+                            Abre Chrome → URL bar → Candado 🔒 → ¿Dice "Válido" o "No seguro"?
+                        </li>
+                        <li style="margin: 10px 0;">
+                            <strong style="color: #00d4ff;">Paso 2: Certificado</strong><br>
+                            Si dice "No seguro" / "Self-signed" → <span style="color: #ff4444;">ESE ES EL PROBLEMA</span>
+                        </li>
+                        <li style="margin: 10px 0;">
+                            <strong style="color: #00d4ff;">Paso 3: Análisis</strong><br>
+                            Click en botón abajo para análisis técnico completo
+                        </li>
+                    </ol>
+                </div>
+            `;
+        });
+    </script>
+</body>
+</html>

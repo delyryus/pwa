@@ -1,0 +1,157 @@
+/* =========================================
+   DARK MODE OVERRIDES - Garantiza dark mode en toda la app
+   Cargarse DESPUÉS de todos los otros CSS para máxima especificidad
+   ========================================= */
+
+/* Navbar en dark mode - Sobrescribe CUALQUIER estilo inline o de otro CSS */
+body.dark .main-navbar {
+    background: linear-gradient(135deg, #1a1a2e 0%, #2d2d44 100%) !important;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.5) !important;
+    border: none !important;
+}
+
+body.dark .main-navbar,
+body.dark .main-navbar * {
+    color: #f3f4f6 !important;
+}
+
+body.dark .navbar-brand,
+body.dark .main-navbar .navbar-brand,
+body.dark .main-navbar .navbar-brand span {
+    color: #e0e0e0 !important;
+}
+
+body.dark .navbar-menu a,
+body.dark .main-navbar .navbar-menu a {
+    color: rgba(224,224,224,0.8) !important;
+}
+
+body.dark .navbar-menu a:hover,
+body.dark .main-navbar .navbar-menu a:hover {
+    background: rgba(255,255,255,0.15) !important;
+    color: #fff !important;
+}
+
+body.dark .navbar-menu a.active,
+body.dark .main-navbar .navbar-menu a.active {
+    background: rgba(255,255,255,0.2) !important;
+    color: #fff !important;
+}
+
+body.dark .user-info,
+body.dark .main-navbar .user-info {
+    color: rgba(224,224,224,0.9) !important;
+}
+
+body.dark .user-name,
+body.dark .main-navbar .user-name {
+    color: #e0e0e0 !important;
+}
+
+body.dark .user-role,
+body.dark .main-navbar .user-role {
+    color: rgba(224,224,224,0.8) !important;
+}
+
+body.dark .user-avatar,
+body.dark .main-navbar .user-avatar {
+    background: rgba(255,255,255,0.15) !important;
+}
+
+body.dark .btn-icon,
+body.dark .main-navbar .btn-icon {
+    background: rgba(255,255,255,0.1) !important;
+    color: #e0e0e0 !important;
+}
+
+body.dark .btn-icon i,
+body.dark .main-navbar .btn-icon i {
+    color: #e0e0e0 !important;
+}
+
+body.dark .btn-icon:hover,
+body.dark .main-navbar .btn-icon:hover {
+    background: rgba(255,255,255,0.2) !important;
+    color: #fff !important;
+}
+
+/* Navbar user section */
+body.dark .navbar-user .btn-icon,
+body.dark .main-navbar .navbar-user .btn-icon {
+    background: rgba(255,255,255,0.1) !important;
+    color: #e0e0e0 !important;
+}
+
+body.dark .navbar-user .btn-icon i,
+body.dark .main-navbar .navbar-user .btn-icon i {
+    color: #e0e0e0 !important;
+}
+
+body.dark .navbar-user .btn-icon:hover,
+body.dark .main-navbar .navbar-user .btn-icon:hover {
+    background: rgba(255,255,255,0.2) !important;
+    color: #fff !important;
+}
+
+/* Body background en dark mode */
+body.dark {
+    background: #1a1a1a !important;
+    color: #f3f4f6 !important;
+}
+
+/* Main content en dark mode */
+body.dark .main-container,
+body.dark .main-content {
+    background: #1a1a1a !important;
+    color: #f3f4f6 !important;
+}
+
+/* Cards en dark mode */
+body.dark .card,
+body.dark .section-card,
+body.dark .filters-card {
+    background: #2a2a2a !important;
+    border-color: #3f3f3f !important;
+    color: #f3f4f6 !important;
+}
+
+/* Inputs en dark mode */
+body.dark input,
+body.dark select,
+body.dark textarea,
+body.dark .form-control {
+    background: #3a3a3a !important;
+    border-color: #4a4a4a !important;
+    color: #f3f4f6 !important;
+}
+
+body.dark input:focus,
+body.dark select:focus,
+body.dark textarea:focus,
+body.dark .form-control:focus {
+    background: #3a3a3a !important;
+    border-color: #667eea !important;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2) !important;
+}
+
+/* Tables en dark mode */
+body.dark table,
+body.dark tbody,
+body.dark thead {
+    background: #2a2a2a !important;
+    color: #f3f4f6 !important;
+}
+
+body.dark th {
+    background: #3a3a3a !important;
+    color: #a3a3a3 !important;
+}
+
+body.dark td {
+    border-color: #3f3f3f !important;
+    color: #f3f4f6 !important;
+}
+
+body.dark tbody tr:hover {
+    background: #3a3a3a !important;
+}

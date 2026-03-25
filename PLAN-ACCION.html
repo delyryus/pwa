@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>🎯 PLAN DE ACCIÓN INMEDIATO</title>
+    <style>
+        * { margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: #fff; }
+        .fixed-header { position: fixed; top: 0; left: 0; right: 0; background: #0a0a1a; padding: 15px 20px; z-index: 1000; box-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+        .fixed-header h1 { color: #00d4ff; margin: 0; font-size: 24px; }
+        .container { max-width: 900px; margin: 0 auto; padding: 100px 20px 20px 20px; }
+        .step { background: rgba(0,0,0,0.5); border-left: 4px solid #0066cc; padding: 20px; border-radius: 8px; margin: 15px 0; }
+        .step h3 { color: #00d4ff; margin: 0 0 10px 0; }
+        .step p { color: #ddd; margin: 5px 0; }
+        .step button { background: #0066cc; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+        .step button:hover { background: #0055bb; }
+        .critical { background: rgba(255, 68, 68, 0.2); border-left-color: #ff4444; }
+        .success { background: rgba(0, 200, 0, 0.2); border-left-color: #00ff00; }
+        .warning { background: rgba(255, 200, 0, 0.2); border-left-color: #ffcc00; }
+        .code { background: #000; color: #0f0; padding: 10px; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 12px; margin: 10px 0; }
+        .link-box { background: rgba(0, 150, 200, 0.1); padding: 15px; border-radius: 4px; border-left: 3px solid #00c8ff; margin: 15px 0; }
+        .link-box p { color: #ccc; margin: 5px 0; }
+        a { color: #00d4ff; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .number { display: inline-block; background: #0066cc; width: 30px; height: 30px; line-height: 30px; text-align: center; border-radius: 50%; margin-right: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="fixed-header">
+        <h1>🎯 Plan de Acción Inmediato - Solucionar Error Push</h1>
+    </div>
+    
+    <div class="container">
+        <div class="step success" style="margin-top: 20px;">
+            <h3>📊 Análisis: Lo que SABEMOS</h3>
+            <ul style="margin-left: 20px;">
+                <li>✓ HTTPS: OK</li>
+                <li>✓ Service Worker: ACTIVO</li>
+                <li>✓ VAPID Key: Existe (87 chars)</li>
+                <li>✓ Permisos: Otorgados</li>
+                <li>✗ Resultado: Todos los 5 formatos de applicationServerKey FALLAN</li>
+                <li>⚠️ Conclusión: Problema profundo con clave VAPID o navegador</li>
+            </ul>
+        </div>
+        
+        <!-- PASO 1 -->
+        <div class="step warning">
+            <span class="number">1</span>
+            <h3>Ejecutar Test Diagnóstico Detallado</h3>
+            <p>Vamos a obtener información muy detallada de exactamente dónde y por qué falla.</p>
+            <button onclick="window.open('/DIAGNOSTICO-REAL.html', '_blank')">Abrir Página de Diagnóstico Real</button>
+            <p style="margin-top: 15px; color: #ffcc00;"><strong>Qué hacer:</strong></p>
+            <ol style="margin-left: 20px; margin-top: 10px;">
+                <li>Presiona "Ejecutar Test Directo"</li>
+                <li>Lee el error que aparece</li>
+                <li>Copia el error y pégalo aquí en el Paso 2</li>
+            </ol>
+        </div>
+        
+        <!-- PASO 2 -->
+        <div class="step critical">
+            <span class="number">2</span>
+            <h3>Regenerar Claves VAPID (Muy Probable que sea esto)</h3>
+            <p>Como OpenSSL no está disponible en tu IIS, usaremos una alternativa:</p>
+            <button onclick="window.open('/generar-vapid-keys.php', '_blank')">Abrir Generador de Claves VAPID</button>
+            
+            <p style="margin-top: 15px;"><strong>Elige UNA de estas opciones:</strong></p>
+            
+            <div style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 4px; margin: 15px 0;">
+                <p><strong>Opción A (RECOMENDADA):</strong> Generar Online + Importar</p>
+                <ol style="margin-left: 20px; font-size: 14px;">
+                    <li>Ve a <a href="https://vapidkey.com/" target="_blank">vapidkey.com</a> en otra pestaña</li>
+                    <li>Presiona "Generate"</li>
+                    <li>Copia la "Public Key"</li>
+                    <li>Vuelve a generar-vapid-keys.php</li>
+                    <li>En "Método 2: Importar Claves"</li>
+                    <li>Pega la Public Key y Private Key</li>
+                    <li>Presiona "Importar y Guardar"</li>
+                </ol>
+            </div>
+            
+            <div style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 4px; margin: 15px 0;">
+                <p><strong>Opción B (SOLO PARA TESTING):</strong> Generar Claves de TEST</p>
+                <ol style="margin-left: 20px; font-size: 14px;">
+                    <li>En generar-vapid-keys.php, presiona "Generar Claves TEST"</li>
+                    <li>Esto guarda claves válidas de TEST (solo para debug)</li>
+                    <li>Luego prueba si funciona</li>
+                    <li>Si funciona con TEST → tu clave original está corrupta</li>
+                    <li>Usa Opción A para generar claves reales</li>
+                </ol>
+            </div>
+        </div>
+        
+        <!-- PASO 3 -->
+        <div class="step">
+            <span class="number">3</span>
+            <h3>Recarga el navegador y Test de Nuevo</h3>
+            <p>Después de generar/importar claves nuevas:</p>
+            <ol style="margin-left: 20px;">
+                <li>Presiona <strong>Ctrl+Shift+R</strong> (recarga forzada, limpia cache)</li>
+                <li>Abre <a href="https://viaggio.gnbhconsulting.com.mx/password-test.html" target="_blank">/push-test.html</a></li>
+                <li>Ve a sección "4️⃣ Suscribirse"</li>
+                <li>Presiona "Intentar Suscribir"</li>
+            </ol>
+            <p style="margin-top: 15px; color: #00ff00;"><strong>Esperado:</strong> Debería decir "✓ Suscripción guardada"</p>
+        </div>
+        
+        <!-- PASO 4 -->
+        <div class="step success">
+            <span class="number">4</span>
+            <h3>Si Funciona: Prueba Completa</h3>
+            <p>Si el Paso 3 funcionó, ahora vamos al flujo completo:</p>
+            <ol style="margin-left: 20px;">
+                <li>En push-test.html, presiona "5️⃣ Verificar en BD"</li>
+                <li>Debería mostrar tu suscripción guardada</li>
+                <li>Presiona "6️⃣ Enviar Notificación Prueba"</li>
+                <li>Deberías recibir una notificación en pantalla ✓</li>
+            </ol>
+        </div>
+        
+        <!-- PASO 5 -->
+        <div class="step">
+            <span class="number">5</span>
+            <h3>Si Aún No Funciona: Información Para Soporte</h3>
+            <p>Comparte exactamente:</p>
+            <ul style="margin-left: 20px;">
+                <li>El error exacto del "Test Directo" (Paso 1)</li>
+                <li>El error de push-test.html Paso <code>4️⃣</code></li>
+                <li>Qué claves usaste (TEST o generadas online)</li>
+                <li>La versión de Chrome exacta (F12 → Console → ver versión)</li>
+            </ul>
+        </div>
+        
+        <!-- RESUMEN VISUAL -->
+        <div style="background: rgba(0, 150, 200, 0.15); border-left: 4px solid #00c8ff; padding: 20px; border-radius: 8px; margin-top: 30px;">
+            <h3 style="color: #00c8ff; margin-top: 0;">📋 Resumen del Plan</h3>
+            <div class="code">
+PASO 1: Diagnostico Real → identifica exactamente dónde falla
+PASO 2: Regenera Claves → opción A (online) o B (test)
+PASO 3: Recarga + Test → si funciona, pasó a Paso 4
+PASO 4: Prueba Completa → suscribe → envía notificación
+PASO 5: Si falla → comparte info exacta para soporte
+            </div>
+        </div>
+        
+        <!-- ENLACES RÁPIDOS -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 30px;">
+            <a href="/DIAGNOSTICO-REAL.html" target="_blank" style="display: block; background: #0066cc; color: white; padding: 15px; border-radius: 4px; text-align: center; text-decoration: none; font-weight: bold;">→ Paso 1: Test Diagnóstico</a>
+            <a href="/generar-vapid-keys.php" target="_blank" style="display: block; background: #cc6600; color: white; padding: 15px; border-radius: 4px; text-align: center; text-decoration: none; font-weight: bold;">→ Paso 2: Generar Claves</a>
+            <a href="/push-test.html" target="_blank" style="display: block; background: #00aa00; color: white; padding: 15px; border-radius: 4px; text-align: center; text-decoration: none; font-weight: bold;">→ Paso 3: Push Test</a>
+            <a href="https://vapidkey.com/" target="_blank" style="display: block; background: #0066cc; color: white; padding: 15px; border-radius: 4px; text-align: center; text-decoration: none; font-weight: bold;">→ Generar Online</a>
+        </div>
+        
+        <div style="text-align: center; color: #888; margin-top: 40px; font-size: 12px;">
+            <p>Sigue el plan paso a paso. Si falla en alguno, comparte el error exacto.</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,106 @@
+{
+    "name": "Aureo",
+    "short_name": "Aureo",
+    "description": "Sistema de gestión de housekeeping para hoteles - Control de habitaciones, asignaciones y mantenimiento",
+    "start_url": "/index.php",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "portrait-primary",
+    "background_color": "#1a237e",
+    "theme_color": "#1a237e",
+    "categories": ["business", "productivity"],
+    "lang": "es",
+    "dir": "ltr",
+    "icons": [
+        {
+            "src": "assets/icons/icon-72x72.png",
+            "sizes": "72x72",
+            "type": "image/png",
+            "purpose": "maskable any"
+        },
+        {
+            "src": "assets/icons/icon-96x96.png",
+            "sizes": "96x96",
+            "type": "image/png",
+            "purpose": "maskable any"
+        },
+        {
+            "src": "assets/icons/icon-128x128.png",
+            "sizes": "128x128",
+            "type": "image/png",
+            "purpose": "maskable any"
+        },
+        {
+            "src": "assets/icons/icon-144x144.png",
+            "sizes": "144x144",
+            "type": "image/png",
+            "purpose": "maskable any"
+        },
+        {
+            "src": "assets/icons/icon-152x152.png",
+            "sizes": "152x152",
+            "type": "image/png",
+            "purpose": "maskable any"
+        },
+        {
+            "src": "assets/icons/icon-192x192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable any"
+        },
+        {
+            "src": "assets/icons/icon-384x384.png",
+            "sizes": "384x384",
+            "type": "image/png",
+            "purpose": "maskable any"
+        },
+        {
+            "src": "assets/icons/icon-512x512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable any"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Mis Tareas",
+            "short_name": "Tareas",
+            "description": "Ver mis tareas asignadas",
+            "url": "mis_tareas.php",
+            "icons": [{ "src": "assets/icons/icon-tasks.png", "sizes": "96x96" }]
+        },
+        {
+            "name": "Asignaciones",
+            "short_name": "Asignar",
+            "description": "Gestionar asignaciones",
+            "url": "assignments.php",
+            "icons": [{ "src": "assets/icons/icon-assign.png", "sizes": "96x96" }]
+        },
+        {
+            "name": "Inspecciones",
+            "short_name": "Inspecciones",
+            "description": "Control de calidad",
+            "url": "inspecciones.php",
+            "icons": [{ "src": "assets/icons/icon-inspect.png", "sizes": "96x96" }]
+        }
+    ],
+    "screenshots": [
+        {
+            "src": "assets/screenshots/dashboard.png",
+            "sizes": "1280x720",
+            "type": "image/png",
+            "form_factor": "wide",
+            "label": "Dashboard principal"
+        },
+        {
+            "src": "assets/screenshots/mobile-tasks.png",
+            "sizes": "750x1334",
+            "type": "image/png",
+            "form_factor": "narrow",
+            "label": "Tareas en móvil"
+        }
+    ],
+    "related_applications": [],
+    "prefer_related_applications": false,
+    "version": "2.0.2"
+}

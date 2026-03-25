@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Instrucciones - Debug Push Notifications</title>
+    <style>
+        * { margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: #fff; line-height: 1.6; }
+        .container { max-width: 900px; margin: 0 auto; padding: 30px 20px; }
+        .card { background: rgba(0,0,0,0.5); border-radius: 8px; padding: 25px; margin-bottom: 20px; border-left: 4px solid #00d4ff; }
+        h1 { color: #00d4ff; font-size: 32px; margin-bottom: 10px; text-align: center; }
+        h2 { color: #00d4ff; font-size: 20px; margin: 20px 0 10px 0; border-bottom: 2px solid #00d4ff; padding-bottom: 10px; }
+        h3 { color: #00ff00; font-size: 16px; margin-top: 15px; margin-bottom: 8px; }
+        p { margin-bottom: 10px; color: #ccc; }
+        .step { background: rgba(0, 100, 200, 0.1); padding: 15px; border-radius: 4px; margin: 10px 0; border-left: 3px solid #0066cc; }
+        .step strong { color: #00ff00; }
+        .code { background: #000; color: #0f0; padding: 10px; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 13px; margin: 10px 0; display: block; white-space: pre; overflow-x: auto; }
+        button { background: #0066cc; color: white; border: none; padding: 12px 24px; border-radius: 4px; cursor: pointer; font-size: 14px; margin: 10px 5px 10px 0; transition: all 0.3s; display: inline-block; text-decoration: none; }
+        button:hover { background: #0055bb; transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.3); }
+        .success { color: #00ff00; font-weight: bold; }
+        .error { color: #ff4444; font-weight: bold; }
+        .warning { color: #ffcc00; font-weight: bold; }
+        .timeline { list-style: none; }
+        .timeline li { padding: 15px 0 15px 40px; position: relative; border-left: 2px solid #00d4ff; }
+        .timeline li:before { content: '●'; position: absolute; left: -8px; color: #00d4ff; font-size: 16px; }
+        .timeline li.done:before { content: '✓'; color: #00ff00; }
+        ul, ol { margin-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 5px; }
+        .box-danger { background: rgba(255, 68, 68, 0.1); border-left: 4px solid #ff4444; padding: 15px; border-radius: 4px; margin: 10px 0; }
+        .box-success { background: rgba(0, 255, 0, 0.1); border-left: 4px solid #00ff00; padding: 15px; border-radius: 4px; margin: 10px 0; }
+        .links { text-align: center; margin-top: 30px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Debug: Error en Push Notifications</h1>
+        <p style="text-align: center; color: #888; margin-bottom: 30px;">Guía paso a paso para diagnosticar "Registration failed - push service error"</p>
+        
+        <!-- PROBLEMA -->
+        <div class="card">
+            <h2>📋 El Problema</h2>
+            <p>Cuando intentas suscribirse a Push Notifications desde el navegador, recibis:</p>
+            <span class="code">Registration failed - push service error</span>
+            <p>Pero:</p>
+            <ul>
+                <li class="success">✓ La clave VAPID está guardada y es válida</li>
+                <li class="success">✓ El Service Worker está ACTIVO</li>
+                <li class="success">✓ La Base de Datos está bien</li>
+            </ul>
+            <p>Entonces, ¿dónde está el problema?</p>
+        </div>
+        
+        <!-- SOLUCIÓN RÁPIDA -->
+        <div class="card box-success">
+            <h2>⚡ Solución Rápida (5 min)</h2>
+            <ol class="timeline">
+                <li><strong>Abre F12</strong> - Presiona F12 (o Cmd+Option+I en Mac)</li>
+                <li><strong>Limpia consola</strong> - Haz clic en el icono de bote de basura o escribe console.clear()</li>
+                <li><strong>Abre /push-test.html</strong> - En otra pestaña</li>
+                <li><strong>Intenta suscribir</strong> - Presiona botón "Intentar Suscribir" en push-test.html</li>
+                <li><strong>Observa la consola</strong> - Mira los logs que aparecen en F12 en TIEMPO REAL</li>
+                <li><strong>Busca dónde falla</strong> - Identifica la última línea [Push] o [Push-Convert] que aparece</li>
+                <li><strong>Copia todo</strong> - Ctrl+A para seleccionar, Ctrl+C para copiar</li>
+                <li><strong>Comparte aquí</strong> - Envía los logs al soporte técnico</li>
+            </ol>
+        </div>
+        
+        <!-- INSTRUCCIONES DETALLADAS -->
+        <div class="card">
+            <h2>📖 Instrucciones Detalladas</h2>
+            
+            <h3>1️⃣ Preparar el Navegador</h3>
+            <div class="step">
+                <strong>Abre la Consola del Navegador (F12)</strong>
+                <p>
+                    <strong>Chrome/Edge/Opera:</strong> F12 → pestaña "Console"<br>
+                    <strong>Firefox:</strong> F12 → pestaña "Console"<br>
+                    <strong>Safari:</strong> Cmd+Option+I → pestaña "Console"
+                </p>
+            </div>
+            
+            <h3>2️⃣ Limpia los Logs Previos</h3>
+            <div class="step">
+                <strong>Borra la consola para empezar limpio</strong>
+                <p>En la consola ingresa:</p>
+                <span class="code">console.clear()</span>
+                <p>O simplemente haz clic en el icono 🗑️ (bote de basura)</p>
+            </div>
+            
+            <h3>3️⃣ Abre la Página de Test</h3>
+            <div class="step">
+                <strong>Ve a /push-test.html</strong>
+                <p>Puedes:</p>
+                <ul>
+                    <li>Abrir una nueva pestaña y navegar a: <code>https://viaggio.gnbhconsulting.com.mx/push-test.html</code></li>
+                    <li>O hacer clic en el botón de abajo</li>
+                </ul>
+                <button onclick="window.open('/push-test.html', '_blank')">Abrir /push-test.html →</button>
+            </div>
+            
+            <h3>4️⃣ Intenta Suscribir (Con F12 ABIERTO)</h3>
+            <div class="step">
+                <strong>En push-test.html, ubica la sección "4️⃣ Suscribirse"</strong>
+                <p>
+                    <strong class="warning">⚠️ IMPORTANTE:</strong> Mantén F12 Console visible en tu pantalla<br>
+                    <strong class="success">✓ Deberías estar viendo:</strong>
+                </p>
+                <ul>
+                    <li>Información normal del sitio</li>
+                    <li>A la izquierda: la página /push-test.html</li>
+                    <li>Abajo: la Consola (F12) con logs en tiempo real</li>
+                </ul>
+                <p style="color: #ffcc00; margin-top: 10px;">Ahora presiona el botón "Intentar Suscribir"</p>
+            </div>
+            
+            <h3>5️⃣ Observa los Logs en Tiempo Real</h3>
+            <div class="step">
+                <strong>Mira lo que aparece en la Consola (F12)</strong>
+                <p>Verás líneas como estas:</p>
+                <span class="code">[Push] ========== INICIANDO SUSCRIPCIÓN ==========
+[Push] ✓ Permiso de notificación granted
+[Push] ✓ VAPID key cargada, longitud: 87
+[Push] Service Workers encontrados: 1
+[Push] SW Active: true
+[Push-Convert] Iniciando conversión base64url...
+[Push-Convert] ✓ Conversión exitosa - 65 bytes
+[Push] 🔐 Llamando pushManager.subscribe()...
+[Push] ✓ Suscripción creada en navegador
+                </span>
+                <p style="margin-top: 10px;"><strong class="success">✓ Si ves todo sto:</strong> ¡Funciona! Ve a paso 8</p>
+                <p style="margin-top: 5px;"><strong class="error">✗ Si se detiene en algún punto:</strong> Ahí está el problema. Copia TODO hasta donde se detiene</p>
+            </div>
+            
+            <h3>6️⃣ Identifica Dónde Falla</h3>
+            <div class="step">
+                <strong>Busca el último log [Push] o [Push-Convert] que aparece</strong>
+                <p>
+                    <strong>Si falta:</strong> <span class="code">[Push] ✓ Permiso de notificación granted</span><br>
+                    <span style="color: #888; font-size: 12px; margin-top: 10px;">→ El navegador está bloqueando permisos de notificación</span>
+                </p>
+                <p>
+                    <strong>Si falta:</strong> <span class="code">[Push] ✓ VAPID key cargada</span><br>
+                    <span style="color: #888; font-size: 12px; margin-top: 10px;">→ La clave VAPID no está cargándose desde el servidor</span>
+                </p>
+                <p>
+                    <strong>Si falta:</strong> <span class="code">[Push-Convert] ✓ Conversión exitosa</span><br>
+                    <span style="color: #888; font-size: 12px; margin-top: 10px;">→ Error al convertir la clave base64url a Uint8Array</span>
+                </p>
+                <p>
+                    <strong>Si falta:</strong> <span class="code">[Push] ✓ Suscripción creada</span><br>
+                    <span style="color: #888; font-size: 12px; margin-top: 10px;">→ El navegador rechazó pushManager.subscribe() ← AQUÍ ES EL ERROR</span>
+                </p>
+            </div>
+            
+            <h3>7️⃣ Copia la Salida Completa</h3>
+            <div class="step">
+                <strong>Selecciona TODO el contenido de la consola</strong>
+                <ol>
+                    <li>Haz clic en la consola (F12)</li>
+                    <li>Presiona Ctrl+A (o Cmd+A en Mac) para seleccionar todo</li>
+                    <li>Presiona Ctrl+C (o Cmd+C) para copiar</li>
+                </ol>
+                <p style="margin-top: 10px; color: #ffcc00;">
+                    <strong>O mejor aún:</strong> Haz clic derecho en la consola y elige "Save as..." para guardar en archivo
+                </p>
+            </div>
+            
+            <h3>8️⃣ Comparte el Diagnóstico</h3>
+            <div class="step">
+                <strong>Envía los logs al equipo técnico</strong>
+                <p>Incluye:</p>
+                <ul>
+                    <li>✓ Los logs de F12 Console [Push] y [Push-Convert]</li>
+                    <li>✓ El navegador que usas (Chrome, Firefox, Edge, Safari)</li>
+                    <li>✓ La versión del navegador</li>
+                    <li>✓ El URL exacto donde probaste</li>
+                    <li>✓ La hora aproximada del error</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- SOLUCIONES COMUNES -->
+        <div class="card box-danger">
+            <h2>🔧 Si Sigue Fallando - Soluciones Comunes</h2>
+            
+            <h3>Problema: Modo Incógnito/Privado</h3>
+            <p>Los Service Workers NO funcionan en modo incógnito. Intenta en una ventana normal.</p>
+            
+            <h3>Problema: No es HTTPS</h3>
+            <p>Web Push REQUIERE HTTPS (excepto localhost). Tu sitio es:</p>
+            <span class="code" id="currentUrl"></span>
+            <p>✓ Si es <strong>https://</strong> → Está bien</p>
+            <p>✗ Si es <strong>http://</strong> → Ahí está el problema</p>
+            
+            <h3>Problema: Claves VAPID Corruptas</h3>
+            <p>Aunque vapid-check.html dice que son válidas, intenta regenerarlas:</p>
+            <ol>
+                <li>Ve a: <code>/admin/vapid-config.php</code></li>
+                <li>Presiona: "🔄 Generar VAPID Keys"</li>
+                <li>Espera a que genere nuevas claves</li>
+                <li>Recarga el navegador (Ctrl+Shift+R fuerza recarga)</li>
+                <li>Intenta suscribir de nuevo</li>
+            </ol>
+            <button onclick="window.open('/admin/vapid-config.php', '_blank')">Abrir Configuración VAPID →</button>
+        </div>
+        
+        <!-- RÁPIDOS -->
+        <div class="card">
+            <h2>🚀 Enlaces Rápidos</h2>
+            <div class="links">
+                <button onclick="window.open('/push-test.html', '_blank')">📄 Abrir /push-test.html</button>
+                <button onclick="window.open('/push-debug-guide.html', '_blank')">📋 Guía Detallada</button>
+                <button onclick="window.open('/admin/vapid-config.php', '_blank')">⚙️ Config VAPID</button>
+                <button onclick="window.open('https://caniuse.com/push-api', '_blank')">🌐 API Compat</button>
+            </div>
+        </div>
+        
+        <div class="card" style="text-align: center; color: #888; margin-top: 40px; border-left-color: #666;">
+            <p>Si necesitas más ayuda, comparte los logs de F12 con el equipo técnico</p>
+            <p style="font-size: 12px; margin-top: 15px;">Última actualización: 2024</p>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('currentUrl').textContent = window.location.origin;
+    </script>
+</body>
+</html>

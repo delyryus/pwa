@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📋 Guía: Instalar Certificado Let's Encrypt en IIS</title>
+    <style>
+        * { margin: 0; padding: 0; }
+        body { 
+            font-family: 'Segoe UI', Arial; 
+            background: #1a1a2e; 
+            color: #bbb;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { color: #00d4ff; margin-bottom: 20px; font-size: 24px; }
+        h2 { color: #00ff00; margin-top: 30px; margin-bottom: 15px; font-size: 18px; border-bottom: 2px solid #00ff00; padding-bottom: 10px; }
+        h3 { color: #ffcc00; margin-top: 20px; margin-bottom: 10px; font-size: 16px; }
+        .step { background: #0a0a1a; border-left: 4px solid #0066cc; padding: 20px; margin: 20px 0; border-radius: 4px; }
+        .step-num { background: #0066cc; color: white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-bottom: 10px; }
+        .box { background: #0a0a1a; border: 1px solid #333; padding: 15px; margin: 10px 0; border-radius: 4px; }
+        .success { border-left: 4px solid #00ff00; color: #00ff00; }
+        .warning { border-left: 4px solid #ffcc00; color: #ffcc00; }
+        .error { border-left: 4px solid #ff4444; color: #ff4444; }
+        .code-block { background: #000; color: #0f0; padding: 15px; border-radius: 4px; overflow-x: auto; margin: 10px 0; font-family: 'Courier New', monospace; }
+        ul { margin-left: 20px; }
+        li { margin: 10px 0; }
+        strong { color: #00d4ff; }
+        .check { color: #00ff00; }
+        .cross { color: #ff4444; }
+        button { background: #0066cc; color: white; border: none; padding: 12px 24px; margin: 20px 0; border-radius: 4px; cursor: pointer; font-size: 14px; font-family: 'Segoe UI', Arial; }
+        button:hover { background: #0055bb; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab-button { background: #333; border: 1px solid #555; color: #888; padding: 10px 20px; cursor: pointer; border-radius: 4px; }
+        .tab-button.active { background: #0066cc; color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #333; }
+        th { background: #0a0a1a; color: #00d4ff; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Guía Completa: Certificado Let's Encrypt en IIS</h1>
+        
+        <div class="box warning">
+            <strong>⚠️ RESUMEN DEL PROBLEMA:</strong><br>
+            Tu certificado actual es para: <code>gnbhconsulting.com.mx</code><br>
+            Necesitas para: <code>*.gnbhconsulting.com.mx</code> (wildcard)<br>
+            Web Push falla porque no coinciden.
+        </div>
+
+        <div class="box success">
+            <strong>✓ EXCELENTE DECISIÓN: Usar Wildcard</strong><br>
+            Con wildcard <code>*.gnbhconsulting.com.mx</code>:<br>
+            • Cubre TODOS los subdominios actuales y futuros<br>
+            • Web Push funcionará en todos<br>
+            • Un solo certificado para siempre<br>
+            • Sin renovaciones por cada subdominios
+        </div>
+
+        <h2>🎯 Opciones Disponibles</h2>
+        
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('opcion1')">Opción 1: Win-ACME</button>
+            <button class="tab-button" onclick="switchTab('opcion2')">Opción 2: Donweb</button>
+            <button class="tab-button" onclick="switchTab('opcion3')">Opción 3: Manual</button>
+        </div>
+
+        <!-- OPCIÓN 1: WIN-ACME -->
+        <div id="opcion1" class="tab-content active">
+            <div class="box success">
+                <strong>✓ RECOMENDADO: Win-ACME (Automatizado)</strong><br>
+                Ventajas: Fácil, automático, renovación automática, gratis
+            </div>
+
+            <h2>Win-ACME: Paso a Paso</h2>
+
+            <div class="step">
+                <div class="step-num">1</div>
+                <h3>Descargar Win-ACME</h3>
+                <p>Visita: <strong>https://github.com/win-acme/win-acme/releases</strong></p>
+                <ul>
+                    <li>Descarga la última versión: <code>win-acme.vX.X.X.zip</code> (no el .exe simple)</li>
+                    <li>Extrae en una carpeta, ej: <code>C:\win-acme</code></li>
+                    <li>✓ Descomprimido y listo</li>
+                </ul>
+            </div>
+
+            <div class="step">
+                <div class="step-num">2</div>
+                <h3>Verificar Dominios en Cloudflare</h3>
+                <ul>
+                    <li>Abre Cloudflare → Tu dominio</li>
+                    <li>DNS → Registros</li>
+                    <li>Verifica que exista tu wildcard:
+                        <table>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Nombre</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                            </tr>
+                            <tr>
+                                <td>A / CNAME</td>
+                                <td><code>*</code></td>
+                                <td>Tu IP Donweb</td>
+                                <td>✓ Debe existir</td>
+                            </tr>
+                        </table>
+                    </li>
+                    <li>Si no existe, créalo apuntando a tu VPS Donweb</li>
+                    <li>✓ Con esto, <code>*.gnbhconsulting.com.mx</code> resuelve a tu servidor</li>
+                </ul>
+            </div>
+
+            <div class="step">
+                <div class="step-num">3</div>
+                <h3>Ejecutar Win-ACME</h3>
+                <ul>
+                    <li><strong>Abre PowerShell como ADMINISTRADOR</strong> (clic derecho → "Ejecutar como administrador")</li>
+                    <li>Navega a la carpeta:
+                        <div class="code-block">cd C:\win-acme</div>
+                    </li>
+                    <li>Ejecuta:
+                        <div class="code-block">.\wacs.exe</div>
+                    </li>
+                    <li>✓ Se abrirá un menú interactivo</li>
+                </ul>
+            </div>
+
+            <div class="step">
+                <div class="step-num">4</div>
+                <h3>Configurar Win-ACME (Seguir el Menú)</h3>
+                <p><strong>Seguirás este flujo:</strong></p>
+                <div class="code-block">
+Please choose from the following options:
+
+ N: Create new certificate
+ M: Manage existing certificate
+ A: Manage renewals
+
+[choice]: <span style="color: #ffcc00;">N</span>  ← Tipea N y Enter
+                </div>
+                <br>
+                <p>Luego:</p>
+                <div class="code-block">
+Choose your target plugin:
+
+ 1: IIS Web server
+ 2: Manual/Web server
+ 3: DNS only
+ ...
+
+[choice]: <span style="color: #ffcc00;">1</span>  ← Tipea 1 (IIS)
+                </div>
+                <br>
+                <p>Después (SELECCIONA EL WILDCARD):</p>
+                <div class="code-block">
+Choose a target:
+
+ 1: gnbhconsulting.com.mx
+ 2: *.gnbhconsulting.com.mx     ← ESTE
+ 3: viaggio.gnbhconsulting.com.mx
+ 4: admin.gnbhconsulting.com.mx
+ ...
+
+[choice]: <span style="color: #ffcc00;">2</span>  ← Tipea 2 (el wildcard)
+                </div>
+                <br>
+                <p>Validación:</p>
+                <div class="code-block">
+Choose validation method:
+
+ 1: http-01 (IIS)
+ 2: dns-01 (DNS)
+ ...
+
+[choice]: <span style="color: #ffcc00;">2</span>  ← Elige DNS (porque usas Cloudflare)
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-num">5</div>
+                <h3>Completar Validación DNS</h3>
+                <ul>
+                    <li>Win-ACME te dará un registro DNS para validar:
+                        <div class="code-block">
+Add this record to Cloudflare:
+Name: _acme-challenge
+Value: xxxxxxxxxxxxx
+Type: TXT
+                        </div>
+                    </li>
+                    <li><strong>Abre Cloudflare → DNS → Add Record</strong>
+                        <ul>
+                            <li>Type: TXT</li>
+                            <li>Name: <code>_acme-challenge</code> (sin subdominios, para el wildcard)</li>
+                            <li>Value: (copia el valor de arriba)</li>
+                            <li>Guardar</li>
+                        </ul>
+                    </li>
+                    <li><strong style="color: #ffcc00;">⚠️ Importante:</strong> Para wildcard, el TXT es solo <code>_acme-challenge</code>, no <code>_acme-challenge.viaggio</code></li>
+                    <li>Vuelve a Win-ACME y presiona Enter para continuar</li>
+                    <li>✓ Validación automática</li>
+                </ul>
+            </div>
+
+            <div class="step">
+                <div class="step-num">6</div>
+                <h3>Instalación Automática en IIS</h3>
+                <ul>
+                    <li>Win-ACME automáticamente:
+                        <ul>
+                            <li>✓ Genera el certificado Let's Encrypt</li>
+                            <li>✓ Lo importa en IIS</li>
+                            <li>✓ Lo asigna al sitio web</li>
+                            <li>✓ Configura renovación automática</li>
+                        </ul>
+                    </li>
+                    <li>Verás: <code>"Certificate installed successfully"</code></li>
+                </ul>
+            </div>
+
+            <div class="step">
+                <div class="step-num">7</div>
+                <h3>Verificar en IIS</h3>
+                <ul>
+                    <li>Abre <strong>IIS Manager</strong></li>
+                    <li>Izquierda → Server Certificates</li>
+                    <li>Debería aparecer: <code>*.gnbhconsulting.com.mx</code></li>
+                    <li>Haz clic en tu sitio web → Bindings</li>
+                    <li>Verifica que HTTPS use el nuevo certificado wildcard</li>
+                    <li>✓ Listo - ahora cubre TODOS los subdominios</li>
+                </ul>
+            </div>
+
+            <div class="box success">
+                <strong>✓ ¡Certificado Wildcard instalado!</strong><br>
+                Próximos pasos:<br>
+                1. Borra el registro DNS TXT que agregaste<br>
+                2. Abre: https://viaggio.gnbhconsulting.com.mx/diagnostico-certificado-san.html<br>
+                3. Verifica que diga "Certificado Válido ✓"<br>
+                4. Abre: https://viaggio.gnbhconsulting.com.mx/push-test.html<br>
+                5. Sección 4️⃣ "Intentar Suscribir" → Debería funcionar<br>
+                6. El certificado también funcionará para cualquier subdominios futuro
+            </div>
+        </div>
+
+        <!-- OPCIÓN 2: DONWEB -->
+        <div id="opcion2" class="tab-content">
+            <div class="box">
+                <strong>Opción 2: Que Donweb lo Haga</strong><br>
+                Si prefieres que maneje todo el soporte
+            </div>
+
+            <div class="step">
+                <div class="step-num">1</div>
+                <h3>Contactar Donweb</h3>
+                <ul>
+                    <li>Abre: <strong>https://donweb.com</strong> → Soporte (chat o ticket)</li>
+                    <li>Escribe:</li>
+                </ul>
+                <div class="code-block">
+Hola,
+
+Tengo un VPS con IIS. Necesito renovar mi certificado 
+Let's Encrypt para incluir estos dominios:
+
+• gnbhconsulting.com.mx
+• viaggio.gnbhconsulting.com.mx
+
+¿Pueden generar e instalar el certificado en IIS?
+El dominio está en GoDaddy y los DNS en Cloudflare.
+
+Gracias
+                </div>
+            </li>
+                <li>Donweb responderá en 24-48 horas</li>
+            </ul>
+            </div>
+
+            <div class="box warning">
+                <strong>⚠️ Nota:</strong> Esto puede tomar 1-2 días.<br>
+                Si necesitas urgencia, usa la Opción 1 (Win-ACME)
+            </div>
+        </div>
+
+        <!-- OPCIÓN 3: MANUAL -->
+        <div id="opcion3" class="tab-content">
+            <div class="box">
+                <strong>Opción 3: Generar Localmente e Importar</strong><br>
+                Si tienes acceso a Windows con OpenSSL
+            </div>
+
+            <p>Avanzado - No recomendado a menos que ya tengas experiencia.</p>
+            <p>Se requiere:</p>
+            <ul>
+                <li>OpenSSL instalado</li>
+                <li>Generar CSR</li>
+                <li>Solicitar certificado a Let's Encrypt</li>
+                <li>Crear .pfx</li>
+                <li>Importar en IIS</li>
+            </ul>
+            <p>Es más complejo que Win-ACME. Si no tienes experiencia, usa Opción 1.</p>
+        </div>
+    </div>
+
+    <h2>⏱️ ¿Cuanto tiempo toma?</h2>
+    <table>
+        <tr>
+            <th>Opción</th>
+            <th>Tiempo Setup</th>
+            <th>Tiempo Total</th>
+            <th>Dificultad</th>
+        </tr>
+        <tr>
+            <td><strong>Win-ACME (Wildcard)</strong></td>
+            <td>5-10 min</td>
+            <td>10-15 min</td>
+            <td>Fácil</td>
+        </tr>
+        <tr>
+            <td><strong>Win-ACME (Single)</strong></td>
+            <td>5-10 min</td>
+            <td>10-15 min</td>
+            <td>Fácil</td>
+        </tr>
+        <tr>
+            <td><strong>Donweb</strong></td>
+            <td>2 min (envío)</td>
+            <td>1-2 días</td>
+            <td>Muy fácil</td>
+        </tr>
+        <tr>
+            <td><strong>Manual</strong></td>
+            <td>30-60 min</td>
+            <td>30-60 min</td>
+            <td>Difícil</td>
+        </tr>
+    </table>
+
+    <h2>✅ Después de Instalar Certificado Wildcard</h2>
+    <div class="step">
+        <ol>
+            <li>Verifica certificado: <code>https://viaggio.gnbhconsulting.com.mx/diagnostico-certificado-san.html</code></li>
+            <li>Debería decir: <code>CN: *.gnbhconsulting.com.mx ✓</code></li>
+            <li>Abre: <code>https://viaggio.gnbhconsulting.com.mx/push-test.html</code></li>
+            <li>Sección 4️⃣ "Intentar Suscribir"</li>
+            <li>Si ves <code>✓ Suscripción guardada</code> → ¡FUNCIONÓ!</li>
+            <li>Ahora puedes enviar notificaciones push a camaristas</li>
+            <li><strong style="color: #00ff00;">✓ BONUS:</strong> El certificado también funciona para:<br>
+                <code>admin.gnbhconsulting.com.mx</code><br>
+                <code>cualquier.gnbhconsulting.com.mx</code><br>
+                Cualquier subdominios futuro sin necesidad de renovar
+            </li>
+        </ol>
+    </div>
+
+    <script>
+        function switchTab(name) {
+            // Ocultar todos
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(el => el.classList.remove('active'));
+            
+            // Mostrar seleccionado
+            document.getElementById(name).classList.add('active');
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>

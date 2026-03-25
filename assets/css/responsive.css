@@ -1,0 +1,138 @@
+/* =========================================
+   RESPONSIVE DESIGN
+   ========================================= */
+
+/* Tablets y menores (992px) */
+@media (max-width: 992px) {
+    .navbar-menu {
+        display: none;
+    }
+    
+    .navbar-user .user-name {
+        display: none;
+    }
+    
+    .navbar-user .user-role {
+        display: none;
+    }
+    
+    .bottom-nav {
+        display: flex;
+    }
+    
+    body {
+        padding-bottom: 80px;
+    }
+    
+    .main-content,
+    .main-container {
+        padding: var(--spacing-md);
+    }
+    
+    .summary-panel {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: var(--spacing-md) !important;
+        align-items: start !important;
+        flex-wrap: initial !important;
+        justify-content: initial !important;
+    }
+    
+    .summary-panel .kpi-box {
+        flex: initial !important;
+    }
+    
+    .filters-panel {
+        flex-direction: column !important;
+        gap: var(--spacing-md) !important;
+    }
+    
+    .btn-refresh {
+        margin-left: 0;
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .rooms-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: var(--spacing-md);
+    }
+    
+    .room-number {
+        font-size: 1.5rem;
+    }
+}
+
+/* Móviles pequños (480px) */
+@media (max-width: 480px) {
+    .navbar-brand span {
+        display: none;
+    }
+    
+    /* .main-navbar styles moved to navbar.css */
+    
+    .main-content,
+    .main-container {
+        padding: var(--spacing-sm);
+    }
+    
+    .summary-panel {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--spacing-sm);
+    }
+    
+    .modal {
+        max-width: calc(100% - var(--spacing-lg));
+    }
+    
+    .rooms-grid {
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        gap: var(--spacing-sm);
+    }
+    
+    .room-number {
+        font-size: 1.25rem;
+    }
+    
+    .room-card {
+        padding: var(--spacing-md);
+    }
+    
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .filters-panel {
+        flex-direction: column;
+    }
+    
+    .filter-group select {
+        width: 100%;
+    }
+    
+    h1 {
+        font-size: 1.5rem;
+    }
+    
+    h2 {
+        font-size: 1.25rem;
+    }
+    
+    h3 {
+        font-size: 1.1rem;
+    }
+}
+
+/* Desktop grande (1200px) */
+@media (min-width: 1200px) {
+    .main-content,
+    .main-container {
+        padding: var(--spacing-xl);
+    }
+    
+    .rooms-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    }
+}
+

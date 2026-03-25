@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>🔐 Verificar Certificado SSL</title>
+    <style>
+        * { margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial; background: #1a1a2e; color: #fff; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 { color: #00d4ff; margin-bottom: 20px; }
+        .info-box { background: #0a0a1a; border-left: 4px solid #0066cc; padding: 15px; margin: 10px 0; border-radius: 4px; }
+        .success { border-left-color: #00ff00; }
+        .error { border-left-color: #ff4444; }
+        .warning { border-left-color: #ffcc00; }
+        code { background: #000; padding: 2px 6px; border-radius: 3px; }
+        button { background: #0066cc; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin-top: 20px; }
+        button:hover { background: #0055bb; }
+        #loading { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Verifica el Certificado SSL/TLS</h1>
+        
+        <div class="info-box warning">
+            <strong>⚠️ Nota:</strong> Este archivo verifica propiedades del certificado desde JavaScript. Algunos datos limitados por CORS.
+        </div>
+        
+        <div id="loading">
+            ⏳ Analizando certificado...
+        </div>
+        
+        <div id="results"></div>
+        
+        <button onclick="verifyCertificate()">Verificar Certificado Ahora</button>
+    </div>
+    
+    <script>
+        function addInfo(title, content, type = 'info') {
+            const html = `
+                <div class="info-box ${type}">
+                    <strong>${title}</strong><br>
+                    <span style="color: #ccc;">${content}</span>
+                </div>
+            `;
+            document.getElementById('results').innerHTML += html;
+        }
+        
+        async function verifyCertificate() {
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('loading').style.display = 'block';
+            
+            addInfo('🌐 Información del Sitio', `
+                Protocolo: ${window.location.protocol} <br>
+                Host: ${window.location.host} <br>
+                HTTPS: ${window.location.protocol === 'https:' ? '✓ SÍ' : '✗ NO'}
+            `, 'success');
+            
+            // Verificar conectividad HTTPS
+            addInfo('🔗 Prueba de Conectividad', 
+                'Intentando conectar a endpoint API para verificar certificado...', 'info');
+            
+            try {
+                const httpsResponse = await fetch(window.location.origin + '/api/ping.php', {
+                    method: 'HEAD',
+                    cache: 'no-cache'
+                });
+                
+                addInfo('✓ HTTPS Funciona', 
+                    `Status: ${httpsResponse.status} ${httpsResponse.statusText}`, 'success');
+                    
+            } catch (e) {
+                addInfo('✗ HTTPS Error', 
+                    `Error: ${e.message}`, 'error');
+            }
+            
+            // Verificar headers de seguridad
+            try {
+                const resp = await fetch(window.location.origin + '/push-test.html');
+                const headers = {};
+                resp.headers.forEach((value, key) => {
+                    headers[key] = value;
+                });
+                
+                const securityHeaders = {
+                    'strict-transport-security': '🔒 Obliga HTTPS',
+                    'x-content-type-options': '🛡️ Previene Content-Type sniffing',
+                    'x-frame-options': '🛡️ Protege contra clickjacking',
+                    'content-security-policy': '🛡️ CSP activo',
+                    'access-control-allow-origin': '⚠️ CORS configurado'
+                };
+                
+                let securityInfo = '<strong>Headers de Seguridad:</strong><br>';
+                for (const [header, description] of Object.entries(securityHeaders)) {
+                    const value = headers[header];
+                    securityInfo += `${value ? '✓' : '○'} ${header}: ${value || 'No configurado'}<br>`;
+                }
+                
+                addInfo('🛡️ Headers de Seguridad', securityInfo, 'info');
+                
+            } catch (e) {
+                addInfo('⚠️ No se pudieron verificar headers', e.message, 'warning');
+            }
+            
+            // Info técnica
+            addInfo('🔧 Información Técnica', `
+                <strong>Para ver detalles completos del certificado:</strong><br>
+                1. Abre el navegador (Chrome/Edge)<br>
+                2. Ve a <code>chrome://net-internals/#hsts</code><br>
+                3. En "Query HSTS/PKP domain" escribe: <code>viaggio.gnbhconsulting.com.mx</code><br>
+                <br>
+                <strong>O en la barra de direcciones:</strong><br>
+                1. Haz clic en el candado 🔒<br>
+                2. "Conexión segura"<br>
+                3. "Certificado válido"<br>
+                <br>
+                <strong>Si ves:</strong><br>
+                ✓ Certificado válido → SSL está OK<br>
+                ✗ Certificado inválido/autofirmado → Problema GRAVE para Web Push
+            `, 'info');
+            
+            // Test específico para Service Worker + HTTPS
+            addInfo('📋 Checklist para Web Push', `
+                ✓ HTTPS: ${window.location.protocol === 'https:' ? 'OK' : 'FALLA'}<br>
+                ✓ Service Worker: Verifica con F12 → Console<br>
+                ✓ Permisos: Revisa en Configuración del navegador<br>
+                ✓ Certificado: Debe ser válido (no autofirmado)<br>
+                ✓ VAPID Keys: Debe ser par válida<br>
+                <br>
+                <strong>Recuerda:</strong> Chrome rechaza Push si certificado no es confiable
+            `, 'warning');
+            
+            document.getElementById('loading').style.display = 'none';
+        }
+        
+        // Verificar automáticamente al cargar
+        window.addEventListener('load', () => {
+            setTimeout(verifyCertificate, 500);
+        });
+    </script>
+</body>
+</html>

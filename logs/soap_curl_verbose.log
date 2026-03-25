@@ -1,0 +1,49 @@
+* Host apiviaggio.gnbhconsulting.com.mx:443 was resolved.
+* IPv6: 2606:4700:3035::6815:236f, 2606:4700:3036::ac43:dae5
+* IPv4: 172.67.218.229, 104.21.35.111
+*   Trying [2606:4700:3035::6815:236f]:443...
+* ALPN: curl offers h2,http/1.1
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519 / id-ecPublicKey
+* ALPN: server accepted h2
+* Server certificate:
+*  subject: CN=gnbhconsulting.com.mx
+*  start date: Feb 18 20:19:28 2026 GMT
+*  expire date: May 19 20:19:27 2026 GMT
+*  issuer: C=US; O=Let's Encrypt; CN=E7
+*  SSL certificate verify result: unable to get local issuer certificate (20), continuing anyway.
+*   Certificate level 0: Public key type EC/prime256v1 (256/128 Bits/secBits), signed using ecdsa-with-SHA384
+*   Certificate level 1: Public key type EC/secp384r1 (384/192 Bits/secBits), signed using sha256WithRSAEncryption
+* Connected to apiviaggio.gnbhconsulting.com.mx (2606:4700:3035::6815:236f) port 443
+* using HTTP/2
+* [HTTP/2] [1] OPENED stream for https://apiviaggio.gnbhconsulting.com.mx/OWS_WS_51/housekeeping.asmx
+* [HTTP/2] [1] [:method: POST]
+* [HTTP/2] [1] [:scheme: https]
+* [HTTP/2] [1] [:authority: apiviaggio.gnbhconsulting.com.mx]
+* [HTTP/2] [1] [:path: /OWS_WS_51/housekeeping.asmx]
+* [HTTP/2] [1] [content-type: text/xml; charset=utf-8]
+* [HTTP/2] [1] [soapaction: "http://webservices.micros.com/ows/5.1/HouseKeeping.wsdl#FetchHouseKeepingRoomStatus"]
+* [HTTP/2] [1] [accept: text/xml]
+* [HTTP/2] [1] [content-length: 1342]
+> POST /OWS_WS_51/housekeeping.asmx HTTP/2
+Host: apiviaggio.gnbhconsulting.com.mx
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "http://webservices.micros.com/ows/5.1/HouseKeeping.wsdl#FetchHouseKeepingRoomStatus"
+Accept: text/xml
+Content-Length: 1342
+
+* upload completely sent off: 1342 bytes
+< HTTP/2 200 
+< date: Tue, 24 Mar 2026 22:55:31 GMT
+< content-type: text/xml; charset=utf-8
+< content-length: 111052
+< cache-control: private, max-age=0
+< server: cloudflare
+< x-aspnet-version: 4.0.30319
+< x-powered-by: ASP.NET
+< cf-cache-status: DYNAMIC
+< nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+< report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=q%2Bz%2FeuAJhAoo%2BftyyYp0W4LQC9VTOAGjXUUmipiiSIkqHpWgnbqQinG9A%2Bg4ogwNBF1l7gdJV55uMRlXLlgt4HNhf7MLg7cz6b8aO75iHv9mR4%2BhQb21TTrTaeEzh4UhMuz2YucOs9A2SA%3D%3D"}]}
+< cf-ray: 9e19438938221eab-EZE
+< alt-svc: h3=":443"; ma=86400
+< 
+* Connection #0 to host apiviaggio.gnbhconsulting.com.mx left intact

@@ -1,0 +1,1 @@
+<FetchHouseKeepingRoomStatusRequest xmlns="http://webservices.micros.com/ows/5.1/HouseKeeping.wsdl"><HotelReference chainCode="CHA" hotelCode="VGORM" /><Criteria/></FetchHouseKeepingRoomStatusRequest>

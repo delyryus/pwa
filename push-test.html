@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Test Push Notifications - Aureo</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 0; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: #fff; min-height: 100vh; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+        h1 { text-align: center; color: #00d4ff; margin-top: 0; font-size: 28px; }
+        .subtitle { text-align: center; color: #888; font-size: 12px; margin: 0 0 20px 0; }
+        .test-section { margin: 15px 0; padding: 15px; background: rgba(0,0,0,0.4); border-left: 4px solid #00d4ff; border-radius: 8px; }
+        .test-section.active { border-left-color: #00ff00; background: rgba(0,255,0,0.1); }
+        .test-section h3 { margin: 0 0 10px 0; color: #00d4ff; font-size: 14px; }
+        button { background: #0066cc; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; margin: 5px 5px 5px 0; transition: all 0.3s; }
+        button:hover { background: #0055bb; transform: translateY(-2px); }
+        button.small { padding: 6px 11px; font-size: 11px; }
+        button.success { background: #22aa22; }
+        button.error { background: #cc3333; }
+        button:disabled { background: #666; cursor: not-allowed; }
+        .success { color: #00ff00; font-weight: bold; }
+        .error { color: #ff4444; font-weight: bold; }
+        .warning { color: #ffcc00; font-weight: bold; }
+        .info { color: #00ccff; }
+        #output, #browserOutput, #swOutput, #vapidOutput, #subscribeOutput, #verifyOutput, #testOutput { 
+            margin-top: 10px; padding: 10px; background: #0a0a0a; border-radius: 4px; min-height: 20px; 
+            white-space: pre-wrap; word-break: break-all; font-family: 'Courier New', monospace; 
+            font-size: 11px; border: 1px solid #00ff00; color: #0f0;
+        }
+        pre { background: #0a0a0a; padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 11px; border: 1px solid #333; }
+        .recommendation { background: rgba(0, 200, 255, 0.1); padding: 10px; border-radius: 4px; border-left: 3px solid #00c8ff; margin: 10px 0; font-size: 12px; }
+        .status-badge { display: inline-block; padding: 4px 8px; border-radius: 3px; font-size: 11px; font-weight: bold; margin: 2px; }
+        .status-badge.ok { background: rgba(0, 255, 0, 0.2); color: #0f0; }
+        .status-badge.fail { background: rgba(255, 0, 0, 0.2); color: #f00; }
+        .status-badge.pending { background: rgba(255, 200, 0, 0.2); color: #fc0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test - Push Notifications - Debug Completo</h1>
+        <p class="subtitle">Diagnostica y soluciona problemas con notificaciones push</p>
+        
+        <div class="recommendation">
+            <strong>💡 IMPORTANTE:</strong> Para ver logs detallados de cada paso, abre la <strong>Consola del Navegador (F12 → Console)</strong>
+            <br>Busca líneas que empiezan con <code>[Push]</code> o <code>[Push-Convert]</code> para ver exactamente dónde falla
+        </div>
+        
+        <div class="test-section">
+            <h3>1️⃣ Verificar Soporte del Navegador</h3>
+            <button onclick="testBrowserSupport()">Verificar Soporte</button>
+            <div id="browserOutput"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>2️⃣ Verificar Service Worker</h3>
+            <button onclick="testServiceWorker()">Verificar Service Worker</button>
+            <div id="swOutput"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>3️⃣ Cargar Clave VAPID</h3>
+            <button onclick="testVapidKey()">Cargar VAPID Key</button>
+            <div id="vapidOutput"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>4️⃣ Suscribirse a Notificaciones</h3>
+            <button onclick="testSubscribe()">Intentar Suscribir</button>
+            <div class="recommendation">
+                ⚠️ <strong>Esta es la parte que falla.</strong> Abre F12 Console y mira los logs <code>[Push]</code> para ver exactamente dónde:
+                <ul style="margin: 5px 0; padding-left: 20px; font-size: 11px;">
+                    <li>¿Se obtiene permiso de notificación?</li>
+                    <li>¿Se carga la clave VAPID?</li>
+                    <li>¿Se activa el Service Worker?</li>
+                    <li>¿Se convierte correctamente a Uint8Array?</li>
+                    <li>¿Dónde aparece "Registration failed - push service error"?</li>
+                </ul>
+            </div>
+            <div id="subscribeOutput"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>5️⃣ Verificar Suscripción en BD</h3>
+            <button onclick="testCheckSubscription()">Verificar en BD</button>
+            <div id="checkOutput"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>6️⃣ Enviar Notificación Prueba</h3>
+            <button onclick="testSendNotification()">Enviar Prueba</button>
+            <div id="testNotifOutput"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📋 Logs Completos</h3>
+            <pre id="output"></pre>
+        </div>
+    </div>
+
+    <script>
+        const output = document.getElementById('output');
+        
+        function log(message, type = 'info') {
+            const time = new Date().toLocaleTimeString();
+            const symbol = type === 'success' ? '✓' : type === 'error' ? '✗' : 'ℹ';
+            const line = `[${time}] ${symbol} ${message}\n`;
+            output.textContent += line;
+            output.scrollTop = output.scrollHeight;
+            console.log(message);
+        }
+        
+        function testBrowserSupport() {
+            log('=== Verificando Soporte del Navegador ===');
+            const checks = {
+                'Service Worker': 'serviceWorker' in navigator,
+                'PushManager': 'PushManager' in window,
+                'Notification': 'Notification' in window,
+                'IndexedDB': 'indexedDB' in window
+            };
+            
+            for (const [name, supported] of Object.entries(checks)) {
+                if (supported) {
+                    log(`✓ ${name}: Soportado`, 'success');
+                    document.getElementById('browserOutput').innerHTML += `<span class="success">✓ ${name}</span><br>`;
+                } else {
+                    log(`✗ ${name}: NO soportado`, 'error');
+                    document.getElementById('browserOutput').innerHTML += `<span class="error">✗ ${name}</span><br>`;
+                }
+            }
+            
+            log(`Permiso de notificaciones: ${Notification.permission}`);
+            document.getElementById('browserOutput').innerHTML += `<p>Permiso: ${Notification.permission}</p>`;
+        }
+        
+        async function testServiceWorker() {
+            log('=== Verificando Service Worker ===');
+            try {
+                if (!('serviceWorker' in navigator)) {
+                    throw new Error('Service Worker no soportado');
+                }
+                
+                const registration = await navigator.serviceWorker.getRegistrations();
+                log(`Service Workers registrados: ${registration.length}`);
+                document.getElementById('swOutput').innerHTML = `<p class="info">Registrados: ${registration.length}</p>`;
+                
+                for (const reg of registration) {
+                    const state = reg.active ? 'ACTIVO' : reg.installing ? 'INSTALANDO' : 'PENDIENTE';
+                    log(`- Scope: ${reg.scope}, Estado: ${state}`);
+                    document.getElementById('swOutput').innerHTML += `<p>${reg.scope} - <strong>${state}</strong></p>`;
+                    
+                    // Verificar si el SW tiene error
+                    if (reg.installing) {
+                        console.log('[TEST] SW instalándose...');
+                        await new Promise((resolve) => {
+                            const checkState = () => {
+                                console.log('[TEST] Estado del installing:', reg.installing.state);
+                                if (reg.installing.state === 'activated' || reg.active) {
+                                    resolve();
+                                } else if (reg.installing.state === 'redundant') {
+                                    throw new Error('SW instalación falló - redundant state');
+                                } else {
+                                    setTimeout(checkState, 100);
+                                }
+                            };
+                            checkState();
+                        });
+                        log('✓ SW cambió a activo', 'success');
+                    }
+                }
+                
+                if (registration.length === 0) {
+                    log('⚠️ No hay Service Workers. Recargando página para registrar...', 'error');
+                    document.getElementById('swOutput').innerHTML += `<button class="small" onclick="location.reload()">Recargar página</button>`;
+                }
+            } catch (e) {
+                log(`Error verificando SW: ${e.message}`, 'error');
+                document.getElementById('swOutput').innerHTML = `<span class="error">${e.message}</span>`;
+            }
+        }
+        
+        async function testVapidKey() {
+            log('=== Cargando Clave VAPID ===');
+            try {
+                const response = await fetch('api/vapid-key.php');
+                const data = await response.json();
+                
+                if (data.success && data.publicKey) {
+                    const keyLength = data.length || data.publicKey.length;
+                    log(`✓ Clave VAPID cargada: ${data.publicKey.substring(0, 30)}... (${keyLength} chars)`, 'success');
+                    
+                    // Validar que sea base64url válido
+                    if (!/^[A-Za-z0-9_-]+$/.test(data.publicKey)) {
+                        log(`⚠️ ADVERTENCIA: Clave contiene caracteres inválidos`, 'error');
+                        document.getElementById('vapidOutput').innerHTML = `<span class="error">Clave contiene caracteres inválidos</span>`;
+                        return;
+                    }
+                    
+                    // Validar longitud mínima (P-256 public key debería tener ~87 chars)
+                    if (keyLength < 80) {
+                        log(`⚠️ ADVERTENCIA: Clave muy corta (${keyLength} chars, esperado ~87)`, 'error');
+                        document.getElementById('vapidOutput').innerHTML = `<span class="error">Clave muy corta (${keyLength} chars)</span>`;
+                        return;
+                    }
+                    
+                    document.getElementById('vapidOutput').innerHTML = `<span class="success">✓ Clave válida (${keyLength} chars)</span>`;
+                } else {
+                    log(`✗ Error: ${data.error}`, 'error');
+                    if (data.debug) {
+                        log(`Debug info: ${JSON.stringify(data.debug)}`, 'error');
+                    }
+                    document.getElementById('vapidOutput').innerHTML = `<span class="error">${data.error}</span>`;
+                }
+            } catch (e) {
+                log(`Error cargando VAPID: ${e.message}`, 'error');
+                document.getElementById('vapidOutput').innerHTML = `<span class="error">${e.message}</span>`;
+            }
+        }
+        
+        async function testSubscribe() {
+            log('=== Intentando Suscribir ===');
+            log('Abre la consola (F12) para ver logs detallados de [Push] y [Push-Convert]');
+            
+            try {
+                // Solicitar permiso
+                const permission = await Notification.requestPermission();
+                log(`Permiso solicitado: ${permission}`);
+                
+                if (permission !== 'granted') {
+                    throw new Error('Permiso denegado');
+                }
+                
+                // Obtener Service Worker registrado
+                const registrations = await navigator.serviceWorker.getRegistrations();
+                log(`Service Workers: ${registrations.length}`);
+                
+                if (registrations.length === 0) {
+                    throw new Error('Service Worker no registrado - recarga la página');
+                }
+                
+                let registration = registrations[0];
+                log(`SW Scope: ${registration.scope}`);
+                log(`SW Active: ${!!registration.active}`);
+                log(`SW Installing: ${!!registration.installing}`);
+                
+                // Esperar a que esté activo
+                if (!registration.active && registration.installing) {
+                    log('Esperando activación del SW...');
+                    await new Promise((resolve, reject) => {
+                        const timeout = setTimeout(() => reject(new Error('Timeout')), 15000);
+                        const checkActive = () => {
+                            if (registration.active) {
+                                clearTimeout(timeout);
+                                resolve();
+                            } else {
+                                setTimeout(checkActive, 100);
+                            }
+                        };
+                        checkActive();
+                    });
+                    log('✓ SW activado');
+                }
+                
+                // Cargar VAPID key
+                const vapidResponse = await fetch('api/vapid-key.php');
+                const vapidData = await vapidResponse.json();
+                
+                if (!vapidData.publicKey) {
+                    throw new Error('VAPID key no disponible: ' + vapidData.error);
+                }
+                
+                log(`VAPID key: ${vapidData.publicKey.substring(0, 40)}...`);
+                log(`VAPID length: ${vapidData.publicKey.length}`);
+                
+                // Convertir clave
+                log('Convirtiendo VAPID key a Uint8Array...');
+                const padding = '='.repeat((4 - vapidData.publicKey.length % 4) % 4);
+                const base64 = (vapidData.publicKey + padding).replace(/-/g, '+').replace(/_/g, '/');
+                const rawData = atob(base64);
+                const applicationServerKey = new Uint8Array(rawData.length);
+                for (let i = 0; i < rawData.length; ++i) {
+                    applicationServerKey[i] = rawData.charCodeAt(i);
+                }
+                log(`✓ Clave convertida: ${applicationServerKey.length} bytes`);
+                
+                // Intentar suscribir
+                log('🔐 Llamando pushManager.subscribe()...');
+                const subscription = await registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: applicationServerKey
+                });
+                
+                log('✓ Suscripción creada en navegador');
+                log(`Endpoint: ${subscription.endpoint.substring(0, 50)}...`);
+                
+                // Enviar al servidor
+                log('Guardando en servidor...');
+                const saveResponse = await fetch('api/push-subscribe.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(subscription.toJSON())
+                });
+                
+                const saveData = await saveResponse.json();
+                
+                if (saveData.success) {
+                    log(`✓ Suscripción guardada en servidor`, 'success');
+                    document.getElementById('subscribeOutput').innerHTML = `<span class="success">✓ Suscripción guardada</span>`;
+                } else {
+                    throw new Error(`Servidor: ${saveData.error}`);
+                }
+            } catch (e) {
+                log(`Error: ${e.message}`, 'error');
+                log(`=== SOLUCIÓN ===`, 'error');
+                log(`1. Abre F12 (o Cmd+Option+I en Mac)`, 'error');
+                log(`2. Haz clic en la pestaña "Console"`, 'error');
+                log(`3. Presiona Ctrl+L para limpiar`, 'error');
+                log(`4. Vuelve a presionar el botón "Intentar Suscribir" ARRIBA`, 'error');
+                log(`5. Busca en la consola líneas que empiezan con:`, 'error');
+                log(`   - [Push] = logs del flujo principal`, 'error');
+                log(`   - [Push-Convert] = logs de conversión de clave`, 'error');
+                log(`6. Copia TODO el contenido de la consola`, 'error');
+                log(`7. Comparte los logs aquí para diagnóstico`, 'error');
+                document.getElementById('subscribeOutput').innerHTML = `<span class="error">${e.message}</span><br><p style="font-size:11px;">Ve a F12 → Console y busca logs [Push] para diagnóstico detallado</p>`;
+            }
+        }
+        
+        async function testCheckSubscription() {
+            log('=== Verificando en Base de Datos ===');
+            try {
+                const response = await fetch('api/push-subscribe.php', {
+                    method: 'GET'
+                });
+                
+                const data = await response.json();
+                
+                if (data.subscribed) {
+                    log(`✓ Usuario tiene ${data.count} suscripción(es)`, 'success');
+                    document.getElementById('checkOutput').innerHTML = `<span class="success">✓ Suscriciones: ${data.count}</span>`;
+                } else {
+                    log(`⚠️ Usuario NO tiene suscripciones activas`, 'error');
+                    document.getElementById('checkOutput').innerHTML = `<span class="error">No hay suscripciones</span>`;
+                }
+            } catch (e) {
+                log(`Error verificando: ${e.message}`, 'error');
+                document.getElementById('checkOutput').innerHTML = `<span class="error">${e.message}</span>`;
+            }
+        }
+        
+        async function testSendNotification() {
+            log('=== Enviando Notificación de Prueba ===');
+            try {
+                const response = await fetch('api/websocket_notify.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'send',
+                        title: '🧪 Prueba de Notificación',
+                        body: 'Si ves esta notificación, ¡el sistema funciona!',
+                        url: window.location.pathname
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    log(`✓ Notificación enviada: ${data.sent} enviadas, ${data.failed} fallidas`, 'success');
+                    document.getElementById('testNotifOutput').innerHTML = `<span class="success">✓ Enviadas: ${data.sent}</span>`;
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (e) {
+                log(`Error enviando: ${e.message}`, 'error');
+                document.getElementById('testNotifOutput').innerHTML = `<span class="error">${e.message}</span>`;
+            }
+        }
+        
+        function urlBase64ToUint8Array(base64String) {
+            const padding = '='.repeat((4 - base64String.length % 4) % 4);
+            const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+            const rawData = window.atob(base64);
+            const outputArray = new Uint8Array(rawData.length);
+            for (let i = 0; i < rawData.length; ++i) {
+                outputArray[i] = rawData.charCodeAt(i);
+            }
+            return outputArray;
+        }
+        
+        // Auto-test al cargar
+        window.addEventListener('load', () => {
+            log('Página de Test cargada');
+        });
+    </script>
+</body>
+</html>

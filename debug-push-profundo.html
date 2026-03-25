@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>🔬 Debug Profundo: pushManager.subscribe() Error</title>
+    <style>
+        * { margin: 0; padding: 0; }
+        body { font-family: 'Courier New', monospace; background: #1a1a2e; color: #fff; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        h1 { color: #00d4ff; font-size: 22px; margin-bottom: 20px; }
+        .section { background: #0a0a1a; border: 1px solid #333; border-radius: 4px; padding: 15px; margin: 15px 0; }
+        .section h2 { color: #00d4ff; font-size: 16px; margin-bottom: 10px; }
+        button { background: #0066cc; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin: 10px 5px 10px 0; }
+        button:hover { background: #0055bb; }
+        #output { background: #000; color: #0f0; padding: 15px; border: 1px solid #0f0; border-radius: 4px; min-height: 300px; max-height: 500px; overflow-y: auto; white-space: pre-wrap; word-wrap: break-word; font-size: 11px; margin-top: 10px; }
+        .error { color: #ff4444; }
+        .success { color: #00ff00; }
+        .warning { color: #ffcc00; }
+        .info { color: #00ccff; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔬 Debug Detallado: Error en pushManager.subscribe()</h1>
+        
+        <div class="section">
+            <h2>Paso 1: Verificar Requisitos Previos</h2>
+            <button onclick="checkRequirements()">Verificar Todo</button>
+        </div>
+        
+        <div class="section">
+            <h2>Paso 2: Test Detallado de pushManager.subscribe()</h2>
+            <p style="color: #888; margin-bottom: 10px;">Esto capturará CADA detalle del error</p>
+            <button onclick="detailedTest()">Ejecutar Test Detallado</button>
+        </div>
+        
+        <div class="section">
+            <h2>Paso 3: Probar Sin Converter (String directo)</h2>
+            <p style="color: #888; margin-bottom: 10px;">En caso de que el problema sea la conversión</p>
+            <button onclick="testWithString()">Test Sin Conversión</button>
+        </div>
+        
+        <div class="section">
+            <h2>Paso 4: Información del Navegador</h2>
+            <button onclick="getBrowserInfo()">Obtener Info del Navegador</button>
+        </div>
+        
+        <div class="section">
+            <h2>📊 Logs Detallados</h2>
+            <div id="output"></div>
+        </div>
+    </div>
+    
+    <script>
+        function log(message, type = 'info') {
+            const elem = document.getElementById('output');
+            const timestamp = new Date().toLocaleTimeString();
+            let color = type === 'error' ? '#ff4444' : type === 'success' ? '#00ff00' : type === 'warning' ? '#ffcc00' : '#00ccff';
+            const line = `[${timestamp}] <span style="color: ${color};">${message}</span>\n`;
+            elem.innerHTML += line;
+            elem.scrollTop = elem.scrollHeight;
+        }
+        
+        async function checkRequirements() {
+            document.getElementById('output').innerHTML = '';
+            log('=== VERIFICANDO REQUISITOS ===', 'info');
+            log('');
+            
+            // 1. APIs
+            log('1. APIs del Navegador:', 'info');
+            log(`   - navigator.serviceWorker: ${typeof navigator.serviceWorker !== 'undefined' ? '✓' : '✗'}`, 'info');
+            log(`   - PushManager: ${typeof PushManager !== 'undefined' ? '✓' : '✗'}`, 'info');
+            log(`   - Notification: ${typeof Notification !== 'undefined' ? '✓' : '✗'}`, 'info');
+            log(`   - fetch: ${typeof fetch !== 'undefined' ? '✓' : '✗'}`, 'info');
+            
+            // 2. Permisos
+            log('', 'info');
+            log('2. Permiso de Notificación:', 'info');
+            log(`   - Estado: ${Notification.permission}`, 'info');
+            
+            if (Notification.permission !== 'granted') {
+                log('   - Solicitando permiso...', 'warning');
+                const result = await Notification.requestPermission();
+                log(`   - Resultado: ${result}`, result === 'granted' ? 'success' : 'error');
+            } else {
+                log('   - ✓ Ya otorgado', 'success');
+            }
+            
+            // 3. Service Worker
+            log('', 'info');
+            log('3. Service Worker:', 'info');
+            try {
+                const registrations = await navigator.serviceWorker.getRegistrations();
+                log(`   - Registrados: ${registrations.length}`, 'info');
+                
+                if (registrations.length > 0) {
+                    const sw = registrations[0];
+                    log(`   - Scope: ${sw.scope}`, 'info');
+                    log(`   - Activo: ${!!sw.active ? 'SÍ ✓' : 'NO ✗'}`, sw.active ? 'success' : 'error');
+                    log(`   - Esperando: ${!!sw.waiting ? 'SÍ' : 'NO'}`, 'info');
+                    log(`   - Instalando: ${!!sw.installing ? 'SÍ' : 'NO'}`, 'info');
+                    log(`   - PushManager disponible: ${!!sw.pushManager ? 'SÍ ✓' : 'NO ✗'}`, sw.pushManager ? 'success' : 'error');
+                } else {
+                    log('   - ✗ NO HAY SERVICE WORKER', 'error');
+                }
+            } catch (e) {
+                log(`   - ✗ ERROR: ${e.message}`, 'error');
+            }
+            
+            // 4. VAPID Key
+            log('', 'info');
+            log('4. Clave VAPID:', 'info');
+            try {
+                const resp = await fetch('api/vapid-key.php');
+                const data = await resp.json();
+                if (data.publicKey) {
+                    log(`   - ✓ Cargada: ${data.publicKey.substring(0, 40)}...`, 'success');
+                    log(`   - Longitud: ${data.publicKey.length} chars`, 'info');
+                } else {
+                    log(`   - ✗ No disponible: ${data.error}`, 'error');
+                }
+            } catch (e) {
+                log(`   - ✗ Error cargando: ${e.message}`, 'error');
+            }
+        }
+        
+        async function detailedTest() {
+            document.getElementById('output').innerHTML = '';
+            log('=== TEST DETALLADO DE pushManager.subscribe() ===', 'info');
+            log('');
+            
+            try {
+                // Step 1: Permisos
+                log('PASO 1: Solicitar permisos...', 'info');
+                const perm = await Notification.requestPermission();
+                if (perm !== 'granted') throw new Error(`Permiso: ${perm}`);
+                log('✓ Permiso otorgado', 'success');
+                log('');
+                
+                // Step 2: Service Worker
+                log('PASO 2: Obtener Service Worker...', 'info');
+                const sws = await navigator.serviceWorker.getRegistrations();
+                if (sws.length === 0) throw new Error('Sin Service Worker');
+                const sw = sws[0];
+                log(`✓ SW encontrado: ${sw.scope}`, 'success');
+                log(`  - Activo: ${!!sw.active}`, 'info');
+                log(`  - PushManager: ${!!sw.pushManager}`, 'info');
+                if (!sw.active) throw new Error('SW no activo');
+                if (!sw.pushManager) throw new Error('Sin PushManager');
+                log('');
+                
+                // Step 3: VAPID Key
+                log('PASO 3: Cargar VAPID Key...', 'info');
+                const vapidResp = await fetch('api/vapid-key.php');
+                const vapidData = await vapidResp.json();
+                if (!vapidData.publicKey) throw new Error(`VAPID error: ${vapidData.error}`);
+                const pubKey = vapidData.publicKey;
+                log(`✓ Clave: ${pubKey.substring(0, 40)}...`, 'success');
+                log(`  - Longitud: ${pubKey.length}`, 'info');
+                log('');
+                
+                // Step 4: Conversión detallada
+                log('PASO 4: Convertir a Uint8Array...', 'info');
+                const padding = '='.repeat((4 - pubKey.length % 4) % 4);
+                log(`  - Padding: ${padding.length} chars`, 'info');
+                
+                const base64 = (pubKey + padding).replace(/-/g, '+').replace(/_/g, '/');
+                log(`  - Base64: ${base64.substring(0, 40)}...`, 'info');
+                
+                const rawData = atob(base64);
+                log(`  - Raw bytes: ${rawData.length}`, 'info');
+                
+                const appServerKey = new Uint8Array(rawData.length);
+                for (let i = 0; i < rawData.length; i++) {
+                    appServerKey[i] = rawData.charCodeAt(i);
+                }
+                log(`✓ Uint8Array: ${appServerKey.length} bytes`, 'success');
+                log(`  - Type: ${appServerKey.constructor.name}`, 'info');
+                log(`  - instanceof: ${appServerKey instanceof Uint8Array}`, 'info');
+                log('');
+                
+                // Step 5: Opciones
+                log('PASO 5: Preparar opciones de suscripción...', 'info');
+                const options = {
+                    userVisibleOnly: true,
+                    applicationServerKey: appServerKey
+                };
+                log(`  - userVisibleOnly: ${options.userVisibleOnly}`, 'info');
+                log(`  - applicationServerKey type: ${options.applicationServerKey.constructor.name}`, 'info');
+                log(`  - applicationServerKey length: ${options.applicationServerKey.length}`, 'info');
+                log('');
+                
+                // Step 6: El grande - pushManager.subscribe()
+                log('PASO 6: Llamando pushManager.subscribe()...', 'warning');
+                log('  ⏳ Esperando respuesta (puede tardar)...', 'warning');
+                
+                const subscription = await sw.pushManager.subscribe(options);
+                
+                log('✓✓✓ ¡ÉXITO! ✓✓✓', 'success');
+                log(`Endpoint: ${subscription.endpoint.substring(0, 60)}...`, 'success');
+                log('');
+                log('Si ves esto, todo funciona perfectamente.', 'success');
+                
+            } catch (errorObj) {
+                log('', 'info');
+                log('✗✗✗ ERROR CAPTURADO ✗✗✗', 'error');
+                log('');
+                log('INFORMACIÓN DEL ERROR:', 'warning');
+                log(`  - Tipo: ${errorObj.constructor.name}`, 'info');
+                log(`  - Mensaje: ${errorObj.message}`, 'error');
+                log(`  - Name: ${errorObj.name}`, 'info');
+                log('');
+                
+                if (errorObj.stack) {
+                    log('Stack Trace:', 'warning');
+                    const stackLines = errorObj.stack.split('\n').slice(0, 5);
+                    stackLines.forEach(line => log(`  ${line}`, 'info'));
+                }
+                
+                log('');
+                log('ANÁLISIS DEL ERROR:', 'warning');
+                
+                const msg = errorObj.message.toLowerCase();
+                if (msg.includes('not supported')) {
+                    log('→ Push NO soportado en este navegador/servidor', 'error');
+                } else if (msg.includes('not permitted')) {
+                    log('→ Permiso denegado o revocado', 'error');
+                } else if (msg.includes('permission denied')) {
+                    log('→ Permiso bloqueado', 'error');
+                } else if (msg.includes('no permission')) {
+                    log('→ Sin permiso de notificación', 'error');
+                } else if (msg.includes('service error')) {
+                    log('→ Error del servicio push del navegador', 'error');
+                    log('  Posibles causas:', 'warning');
+                    log('  1. Certificado SSL inválido', 'info');
+                    log('  2. Claves VAPID inválidas', 'info');
+                    log('  3. Problema con Chrome 143', 'info');
+                    log('  4. Servidor FCM no alcanzable', 'info');
+                } else if (msg.includes('invalid')) {
+                    log('→ Parámetro inválido', 'error');
+                }
+            }
+        }
+        
+        async function testWithString() {
+            document.getElementById('output').innerHTML = '';
+            log('=== TEST: pushManager.subscribe() CON STRING DIRECTO ===', 'info');
+            log('Probando pasar la clave VAPID como string base64url (sin convertir)', 'warning');
+            log('');
+            
+            try {
+                const perm = await Notification.requestPermission();
+                if (perm !== 'granted') throw new Error('Sin permiso');
+                
+                const sws = await navigator.serviceWorker.getRegistrations();
+                if (sws.length === 0) throw new Error('Sin SW');
+                const sw = sws[0];
+                
+                const vapidResp = await fetch('api/vapid-key.php');
+                const vapidData = await vapidResp.json();
+                const pubKey = vapidData.publicKey;
+                
+                log('Intentando CON STRING (sin conversión)...', 'info');
+                const subscription = await sw.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: pubKey  // String directo, sin Uint8Array
+                });
+                
+                log('✓ ¡FUNCIONÓ CON STRING!', 'success');
+                log('El problema era la conversión a Uint8Array', 'warning');
+                
+            } catch (e) {
+                log(`✗ Error: ${e.message}`, 'error');
+            }
+        }
+        
+        async function getBrowserInfo() {
+            document.getElementById('output').innerHTML = '';
+            log('=== INFORMACIÓN DEL NAVEGADOR ===', 'info');
+            log('');
+            
+            log('User Agent:', 'info');
+            log(navigator.userAgent, 'info');
+            log('');
+            
+            log('Plataforma:', navigator.platform, 'info');
+            log('Lenguaje:', navigator.language, 'info');
+            log('Online:', navigator.onLine, 'info');
+            log('');
+            
+            log('APIs disponibles:', 'info');
+            log(`  - ServiceWorker: ${typeof navigator.serviceWorker}`, 'info');
+            log(`  - Notification: ${typeof Notification}`, 'info');
+            log(`  - PushManager: ${typeof PushManager}`, 'info');
+            log(`  - Crypto: ${typeof crypto}`, 'info');
+            log('');
+            
+            log('Ubicación:', 'info');
+            log(`  - Protocolo: ${window.location.protocol}`, 'info');
+            log(`  - Host: ${window.location.host}`, 'info');
+            log(`  - HTTPS: ${window.location.protocol === 'https:' ? 'SÍ' : 'NO'}`, 'info');
+        }
+    </script>
+</body>
+</html>

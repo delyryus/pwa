@@ -1,0 +1,111 @@
+[2026-03-20 19:59:49] === FETCH STATE BEFORE UPDATE ===
+Habitación: 0202
+Target RoomStatus: OO
+FetchXML:
+<FetchHouseKeepingRoomStatusRequest xmlns="http://webservices.micros.com/ows/5.1/HouseKeeping.wsdl"><HotelReference chainCode="CHA" hotelCode="VGORM" /><Criteria><RoomNumberList xmlns="http://webservices.micros.com/og/4.3/HouseKeeping/"><Code xmlns="http://webservices.micros.com/og/4.3/HouseKeeping/">0202</Code></RoomNumberList></Criteria></FetchHouseKeepingRoomStatusRequest>
+
+RoomStatus actual: 'IP'
+
+=== UPDATE REQUEST ===
+UpdateXML:
+<UpdateHouseKeepingRoomStatusRequest xmlns="http://webservices.micros.com/ows/5.1/HouseKeeping.wsdl"><HotelReference chainCode="CHA" hotelCode="VGORM" /><Criteria><HouseKeepingStatus xmlns="http://webservices.micros.com/og/4.3/HouseKeeping/"><HouseKeepingStatus RoomStatus="OO"><RoomNo>0202</RoomNo></HouseKeepingStatus></HouseKeepingStatus></Criteria></UpdateHouseKeepingRoomStatusRequest>
+
+Update Success: YES
+HTTP Code: 200
+Error: 
+[2026-03-20 20:07:05] === FETCH STATE BEFORE UPDATE ===
+Habitación: 0202
+Target RoomStatus: OO
+FetchXML:
+<FetchHouseKeepingRoomStatusRequest xmlns="http://webservices.micros.com/ows/5.1/HouseKeeping.wsdl"><HotelReference chainCode="CHA" hotelCode="VGORM" /><Criteria><RoomNumberList xmlns="http://webservices.micros.com/og/4.3/HouseKeeping/"><Code xmlns="http://webservices.micros.com/og/4.3/HouseKeeping/">0202</Code></RoomNumberList></Criteria></FetchHouseKeepingRoomStatusRequest>
+
+RoomStatus actual: 'IP'
+HouseKeepingStatus actual: 'VAC'
+
+=== UPDATE REQUEST ===
+UpdateXML:
+<UpdateHouseKeepingRoomStatusRequest xmlns="http://webservices.micros.com/ows/5.1/HouseKeeping.wsdl"><HotelReference chainCode="CHA" hotelCode="VGORM" /><Criteria><HouseKeepingStatus xmlns="http://webservices.micros.com/og/4.3/HouseKeeping/"><HouseKeepingStatus RoomStatus="OO" HouseKeepingStatus="VAC"><RoomNo>0202</RoomNo></HouseKeepingStatus></HouseKeepingStatus></Criteria></UpdateHouseKeepingRoomStatusRequest>
+
+Update Success: YES
+HTTP Code: 200
+Error: 
+[2026-03-20 20:09:51] === FETCH STATE BEFORE UPDATE ===
+Habitación: 0202
+Target RoomStatus: OO
+FetchXML:
+<FetchHouseKeepingRoomStatusRequest xmlns="http://webservices.micros.com/ows/5.1/HouseKeeping.wsdl"><HotelReference chainCode="CHA" hotelCode="VGORM" /><Criteria><RoomNumberList xmlns="http://webservices.micros.com/og/4.3/HouseKeeping/"><Code xmlns="http://webservices.micros.com/og/4.3/HouseKeeping/">0202</Code></RoomNumberList></Criteria></FetchHouseKeepingRoomStatusRequest>
+
+RoomStatus actual: 'IP'
+HouseKeepingStatus actual: 'VAC'
+
+=== UPDATE REQUEST ===
+UpdateXML:
+<UpdateHouseKeepingRoomStatusRequest xmlns="http://webservices.micros.com/ows/5.1/HouseKeeping.wsdl"><HotelReference chainCode="CHA" hotelCode="VGORM" /><Criteria><HouseKeepingStatus xmlns="http://webservices.micros.com/og/4.3/HouseKeeping/"><HouseKeepingStatus><RoomNo>0202</RoomNo><RoomStatus>OO</RoomStatus><HKStatus>VACANT</HKStatus></HouseKeepingStatus></HouseKeepingStatus></Criteria></UpdateHouseKeepingRoomStatusRequest>
+
+Update Success: NO
+HTTP Code: 500
+Error: 
+[2026-03-20 20:11:38] === FETCH STATE BEFORE UPDATE ===
+Habitación: 0202
+Target RoomStatus: OUT_OF_ORDER
+FetchXML:
+<FetchHouseKeepingRoomStatusRequest xmlns="http://webservices.micros.com/ows/5.1/HouseKeeping.wsdl"><HotelReference chainCode="CHA" hotelCode="VGORM" /><Criteria><RoomNumberList xmlns="http://webservices.micros.com/og/4.3/HouseKeeping/"><Code xmlns="http://webservices.micros.com/og/4.3/HouseKeeping/">0202</Code></RoomNumberList></Criteria></FetchHouseKeepingRoomStatusRequest>
+
+RoomStatus actual: 'IP'
+HouseKeepingStatus actual: 'VAC'
+
+=== UPDATE REQUEST ===
+UpdateXML:
+<UpdateHouseKeepingRoomStatusRequest xmlns="http://webservices.micros.com/ows/5.1/HouseKeeping.wsdl"><HotelReference chainCode="CHA" hotelCode="VGORM" /><Criteria><HouseKeepingStatus xmlns="http://webservices.micros.com/og/4.3/HouseKeeping/"><HouseKeepingStatus><RoomNo>0202</RoomNo><RoomStatus>OUT_OF_ORDER</RoomStatus><HKStatus>VACANT</HKStatus></HouseKeepingStatus></HouseKeepingStatus></Criteria></UpdateHouseKeepingRoomStatusRequest>
+
+Update Success: NO
+HTTP Code: 500
+Error: 
+[2026-03-20 20:14:22] === FETCH STATE BEFORE UPDATE ===
+Habitación: 0202
+Target RoomStatus: OUTOFORDER
+FetchXML:
+<FetchHouseKeepingRoomStatusRequest xmlns="http://webservices.micros.com/ows/5.1/HouseKeeping.wsdl"><HotelReference chainCode="CHA" hotelCode="VGORM" /><Criteria><RoomNumberList xmlns="http://webservices.micros.com/og/4.3/HouseKeeping/"><Code xmlns="http://webservices.micros.com/og/4.3/HouseKeeping/">0202</Code></RoomNumberList></Criteria></FetchHouseKeepingRoomStatusRequest>
+
+RoomStatus actual: 'IP'
+HouseKeepingStatus actual: 'VAC'
+
+=== UPDATE REQUEST ===
+UpdateXML:
+<UpdateHouseKeepingRoomStatusRequest xmlns="http://webservices.micros.com/ows/5.1/HouseKeeping.wsdl"><HotelReference chainCode="CHA" hotelCode="VGORM" /><Criteria><HouseKeepingStatus xmlns="http://webservices.micros.com/og/4.3/HouseKeeping/"><HouseKeepingStatus><RoomNo>0202</RoomNo><RoomStatus>OUTOFORDER</RoomStatus><FOStatus>VACANT</FOStatus><HKStatus>VACANT</HKStatus></HouseKeepingStatus></HouseKeepingStatus></Criteria></UpdateHouseKeepingRoomStatusRequest>
+
+Update Success: YES
+HTTP Code: 200
+Error: 
+[2026-03-20 20:16:16] === FETCH STATE BEFORE UPDATE ===
+Habitación: 0202
+Target RoomStatus: OUTOFORDER
+FetchXML:
+<FetchHouseKeepingRoomStatusRequest xmlns="http://webservices.micros.com/ows/5.1/HouseKeeping.wsdl"><HotelReference chainCode="CHA" hotelCode="VGORM" /><Criteria><RoomNumberList xmlns="http://webservices.micros.com/og/4.3/HouseKeeping/"><Code xmlns="http://webservices.micros.com/og/4.3/HouseKeeping/">0202</Code></RoomNumberList></Criteria></FetchHouseKeepingRoomStatusRequest>
+
+RoomStatus actual: 'IP'
+HouseKeepingStatus actual: 'VAC'
+
+=== UPDATE REQUEST ===
+UpdateXML:
+<UpdateHouseKeepingRoomStatusRequest xmlns="http://webservices.micros.com/ows/5.1/HouseKeeping.wsdl"><HotelReference chainCode="CHA" hotelCode="VGORM" /><Criteria><HouseKeepingStatus xmlns="http://webservices.micros.com/og/4.3/HouseKeeping/"><HouseKeepingStatus><RoomNo>0202</RoomNo><RoomStatus>OUTOFORDER</RoomStatus><HKStatus>VACANT</HKStatus></HouseKeepingStatus></HouseKeepingStatus></Criteria></UpdateHouseKeepingRoomStatusRequest>
+
+Update Success: YES
+HTTP Code: 200
+Error: 
+[2026-03-20 20:57:14] === FETCH STATE BEFORE UPDATE ===
+Habitación: 0202
+Target RoomStatus: OUTOFSERVICE
+FetchXML:
+<FetchHouseKeepingRoomStatusRequest xmlns="http://webservices.micros.com/ows/5.1/HouseKeeping.wsdl"><HotelReference chainCode="CHA" hotelCode="VGORM" /><Criteria><RoomNumberList xmlns="http://webservices.micros.com/og/4.3/HouseKeeping/"><Code xmlns="http://webservices.micros.com/og/4.3/HouseKeeping/">0202</Code></RoomNumberList></Criteria></FetchHouseKeepingRoomStatusRequest>
+
+RoomStatus actual: 'IP'
+HouseKeepingStatus actual: 'VAC'
+
+=== UPDATE REQUEST ===
+UpdateXML:
+<UpdateHouseKeepingRoomStatusRequest xmlns="http://webservices.micros.com/ows/5.1/HouseKeeping.wsdl"><HotelReference chainCode="CHA" hotelCode="VGORM" /><Criteria><HouseKeepingStatus xmlns="http://webservices.micros.com/og/4.3/HouseKeeping/"><HouseKeepingStatus><RoomNo>0202</RoomNo><RoomStatus>OUTOFSERVICE</RoomStatus><HKStatus>VACANT</HKStatus></HouseKeepingStatus></HouseKeepingStatus></Criteria></UpdateHouseKeepingRoomStatusRequest>
+
+Update Success: YES
+HTTP Code: 200
+Error: 

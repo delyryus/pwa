@@ -1,0 +1,192 @@
+/* =========================================
+   DARK MODE
+   ========================================= */
+
+/* Navbar dark mode moved to navbar.css */
+
+/* Cards en dark mode */
+body.dark .card {
+    background: var(--card-bg);
+    border-color: #333;
+}
+
+/* Modal en dark mode */
+body.dark .modal-content {
+    background: var(--card-bg);
+    border-color: #333;
+}
+
+body.dark .modal-header {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+    border-bottom-color: #333;
+    color: white !important;
+}
+
+body.dark .modal-footer {
+    background: #2d2d2d;
+    border-top-color: #333;
+}
+
+/* Bottom nav en dark mode */
+body.dark .bottom-nav {
+    background: #1e1e2f;
+    border-top-color: #333;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
+}
+
+body.dark .bottom-nav a {
+    color: #888;
+}
+
+body.dark .bottom-nav a.active,
+body.dark .bottom-nav a:hover {
+    color: var(--accent);
+}
+
+/* Inputs en dark mode */
+body.dark input,
+body.dark select,
+body.dark textarea {
+    background: #2d2d2d;
+    border-color: #444;
+    color: white;
+}
+
+body.dark input:focus,
+body.dark select:focus,
+body.dark textarea:focus {
+    box-shadow: 0 0 0 3px rgba(100, 181, 246, 0.1);
+}
+
+/* Room cards en dark mode */
+body.dark .room-card {
+    background: var(--card-bg);
+    border-color: #333;
+}
+
+body.dark .room-floor {
+    background: #333;
+    color: #aaa;
+}
+
+body.dark .room-number {
+    color: #fff;
+}
+
+/* Detail sections en dark mode */
+body.dark .detail-item {
+    background: #2d2d2d;
+    border-color: #333;
+}
+
+body.dark .detail-item .value {
+    color: #fff;
+}
+
+/* Guest card en dark mode */
+body.dark .guest-card {
+    background: linear-gradient(135deg, #2d3748, #2a3d54);
+    border-color: #333;
+}
+
+body.dark .guest-card h3 {
+    color: var(--accent);
+}
+
+body.dark .guest-details {
+    color: #ccc;
+}
+
+/* Vacant card en dark mode */
+body.dark .vacant-card {
+    background: #1a3a1a;
+    border-color: #333;
+    color: #90ee90;
+}
+
+/* Camarista card en dark mode */
+body.dark .camarista-card {
+    background: linear-gradient(135deg, #2d2d2d, #3a3a3a);
+    border-color: #444;
+}
+
+body.dark .camarista-nombre {
+    color: #fff;
+}
+
+/* Panels en dark mode */
+body.dark .summary-panel,
+body.dark .filters-panel {
+    background: var(--card-bg);
+    border-color: #333;
+}
+
+/* KPI boxes en dark mode */
+body.dark .kpi-box {
+    background: #2d2d2d;
+    border-color: #444;
+    color: #fff;
+}
+
+body.dark .kpi-box:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+body.dark .kpi-box.active {
+    background: #3a4a5a;
+    border-color: var(--primary);
+}
+
+body.dark .kpi-value {
+    color: #fff;
+}
+
+body.dark .kpi-title {
+    color: #aaa;
+}
+
+body.dark .btn-refresh {
+    background: linear-gradient(135deg, #1565c0, #1976d2);
+}
+
+body.dark .btn-refresh:hover {
+    box-shadow: 0 4px 15px rgba(25, 118, 210, 0.3);
+}
+
+/* Filter group en dark mode */
+body.dark .filter-group select {
+    background: #2d2d2d;
+    border-color: #444;
+    color: #fff;
+}
+
+body.dark .filter-group select:focus {
+    border-color: var(--accent);
+}
+
+
+/* Badges en dark mode */
+body.dark .badge-primary {
+    background: var(--primary-light);
+}
+
+body.dark .badge-success {
+    background: #4caf50;
+}
+
+body.dark .badge-danger {
+    background: #f44336;
+}
+
+body.dark .badge-warning {
+    background: #ff9800;
+}
+
+/* Links en dark mode */
+body.dark a {
+    color: var(--accent);
+}
+
+body.dark a:hover {
+    color: var(--accent-light);
+}

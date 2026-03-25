@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sincronizar Técnicos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-sync {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-sync:hover:not(:disabled) {
+            background: #5568d3;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-sync:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ffffff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .btn-sync:disabled .spinner {
+            display: block;
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 6px;
+            display: none;
+        }
+        
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .result.info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        
+        .result h3 {
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .result-item {
+            margin: 8px 0;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .result-item strong {
+            display: inline-block;
+            min-width: 120px;
+        }
+        
+        .error-list {
+            margin-top: 10px;
+            padding-left: 10px;
+            border-left: 3px solid currentColor;
+        }
+        
+        .error-item {
+            margin: 8px 0;
+            font-size: 13px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 3px;
+        }
+        
+        .icon {
+            font-size: 24px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon" style="text-align: center; margin-bottom: 10px;">⚙️</div>
+        <h1>Sincronizar Técnicos</h1>
+        <p class="subtitle">Sincroniza todos los técnicos creados en usuarios a la tabla de técnicos</p>
+        
+        <button class="btn btn-sync" id="syncBtn" onclick="ejecutarSync()">
+            <span class="spinner"></span>
+            <span id="btnText">Iniciar Sincronización</span>
+        </button>
+        
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        async function ejecutarSync() {
+            const btn = document.getElementById('syncBtn');
+            const result = document.getElementById('result');
+            const btnText = document.getElementById('btnText');
+            
+            btn.disabled = true;
+            btnText.textContent = 'Sincronizando...';
+            result.style.display = 'none';
+            
+            try {
+                // Obtener el token CSRF si existe
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+                
+                const response = await fetch('/api/admin/usuarios.php?action=sync_technicians', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(csrfToken && { 'X-CSRF-Token': csrfToken })
+                    },
+                    credentials: 'include'  // Enviar cookies de autenticación
+                });
+                
+                const text = await response.text();
+                
+                // Intentar parsear como JSON
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    // Si no es JSON, mostrar el contenido
+                    mostrarResultado('error', '❌ Error de Respuesta', {
+                        error: 'Respuesta inválida del servidor',
+                        detalle: text.substring(0, 200)
+                    });
+                    return;
+                }
+                
+                if (data.success) {
+                    mostrarResultado('success', '✅ Sincronización Completada', data);
+                } else {
+                    mostrarResultado('error', '❌ Error en Sincronización', data);
+                }
+                
+            } catch (error) {
+                mostrarResultado('error', '❌ Error de Conexión', {
+                    error: error.message
+                });
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = 'Iniciar Sincronización';
+            }
+        }
+        
+        function mostrarResultado(tipo, titulo, data) {
+            const result = document.getElementById('result');
+            result.className = `result ${tipo}`;
+            
+            let html = `<h3>${titulo}</h3>`;
+            
+            if (tipo === 'success') {
+                console.log('Data completa:', data);
+                
+                html += `
+                    <div class="result-item">
+                        <strong>Sincronizados:</strong> ${data.sincronizados || 0}
+                    </div>
+                    <div class="result-item">
+                        <strong>Ya Existentes:</strong> ${data.ya_existentes || 0}
+                    </div>
+                    <div class="result-item">
+                        <strong>Total Técnicos:</strong> ${data.total_tecnicos || 0}
+                    </div>
+                `;
+                
+                if (data.errores && data.errores.length > 0) {
+                    html += `<div class="error-list"><strong>Errores:</strong>`;
+                    data.errores.forEach(err => {
+                        html += `
+                            <div class="error-item">
+                                🔴 ${typeof err === 'string' ? err : (err.usuario_id + ': ' + err.error)}
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                }
+            } else {
+                console.log('Error data:', data);
+                html += `<div class="result-item">${data.error || data.message || JSON.stringify(data)}</div>`;
+            }
+            
+            result.innerHTML = html;
+            result.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

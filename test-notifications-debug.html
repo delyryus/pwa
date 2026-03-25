@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Notificaciones - Debug</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f5f7fa; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: white; border-radius: 12px; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        h1 { color: #1a237e; margin-bottom: 20px; }
+        .section { margin-bottom: 30px; padding: 20px; background: #f8f9fc; border-radius: 8px; }
+        .section h2 { color: #333; font-size: 16px; margin-bottom: 15px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; color: #555; font-weight: 600; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; }
+        input:focus, select:focus { outline: none; border-color: #1a237e; box-shadow: 0 0 0 3px rgba(26, 35, 126, 0.1); }
+        button { background: #1a237e; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+        button:hover { background: #0d1642; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        .status { padding: 15px; border-radius: 6px; margin-bottom: 15px; font-size: 14px; }
+        .status.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .status.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .status.info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .log { background: #000; color: #0f0; padding: 15px; border-radius: 6px; font-family: 'Courier New'; font-size: 12px; max-height: 300px; overflow-y: auto; }
+        .log-line { margin-bottom: 8px; }
+        .log-line.error { color: #ff6b6b; }
+        .log-line.success { color: #51cf66; }
+        .log-line.warn { color: #ffd93d; }
+        .log-line.info { color: #74c0fc; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test de Notificaciones en Tiempo Real</h1>
+
+        <!-- Status -->
+        <div id="statusDiv" class="status info" style="display: none;"></div>
+
+        <!-- Sección 1: Estado del Cliente -->
+        <div class="section">
+            <h2>📊 Estado del Cliente</h2>
+            <button onclick="checkClientStatus()" style="width: 100%; margin-bottom: 10px;">Verificar Estado</button>
+            <div id="clientStatus" style="font-size: 13px; color: #555;"></div>
+        </div>
+
+        <!-- Sección 2: Enviar Notificación de Prueba -->
+        <div class="section">
+            <h2>📤 Enviar Notificación de Prueba</h2>
+            
+            <div class="form-group">
+                <label>Tipo de Usuario</label>
+                <select id="testUserType" onchange="updateUserIdInput()">
+                    <option value="camarista">Camarista (mis_tareas.php)</option>
+                    <option value="tecnico">Técnico (mis_tickets.php)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label id="testUserIdLabel">ID Camarista Destino</label>
+                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                    <input type="number" id="testUserId" placeholder="Ej: 162" value="162" style="flex: 1;">
+                    <button onclick="getMyUserId()" style="background: #17a2b8; padding: 12px 16px; width: auto;">👤 Usar mi ID</button>
+                </div>
+            </div>
+
+            <div class="form-group" id="assignmentTypeGroup">
+                <label>Tipo de Asignación (Camaristas)</label>
+                <select id="testAssignmentType">
+                    <option value="auto_assignment">Auto-asignación</option>
+                    <option value="individual_assignment">Asignación Individual</option>
+                    <option value="route_assignment">Asignación de Ruta</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="ticketFieldsGroup" style="display: none;">
+                <label>Habitación</label>
+                <input type="text" id="testRoom" placeholder="Ej: 201" value="201">
+                <label style="margin-top: 10px;">Código Mantenimiento</label>
+                <input type="text" id="testCode" placeholder="Ej: LIM-001" value="LIM-001">
+            </div>
+
+            <div class="form-group">
+                <label>Título</label>
+                <input type="text" id="testTitle" value="🔔 Prueba de Notificación">
+            </div>
+
+            <div class="form-group">
+                <label>Mensaje</label>
+                <input type="text" id="testBody" value="Esta es una notificación de prueba enviada desde la consola de debug">
+            </div>
+
+            <button onclick="sendTestNotification()" style="width: 100%;">Enviar Notificación</button>
+        </div>
+
+        <!-- Sección 3: Verificar Archivos -->
+        <div class="section">
+            <h2>📁 Verificar Archivos de Notificaciones</h2>
+            <div class="form-group">
+                <label>Tipo de Usuario</label>
+                <select id="checkUserType">
+                    <option value="camarista">Camarista</option>
+                    <option value="tecnico">Técnico</option>
+                </select>
+            </div>
+            <button onclick="checkNotificationFile()" style="width: 100%; margin-bottom: 10px;">Verificar Archivo</button>
+            <input type="number" id="checkUserId" placeholder="ID Usuario" value="5" style="width: 100%; margin-bottom: 10px;">
+        </div>
+
+        <!-- Sección 4: Logs -->
+        <div class="section">
+            <h2>📋 Consola de Debug</h2>
+            <button onclick="clearLog()" style="width: 100%; margin-bottom: 10px;">Limpiar Log</button>
+            <div class="log" id="logDiv"></div>
+        </div>
+
+        <!-- Sección 5: Guardar Logs -->
+        <div class="section">
+            <button onclick="downloadLogs()" style="width: 100%; background: #28a745;">📥 Descargar Logs</button>
+        </div>
+    </div>
+
+    <script>
+        const logs = [];
+
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            logs.push({ message, type, timestamp });
+            
+            const logDiv = document.getElementById('logDiv');
+            const line = document.createElement('div');
+            line.className = `log-line ${type}`;
+            line.textContent = `[${timestamp}] ${message}`;
+            logDiv.appendChild(line);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        function clearLog() {
+            logs.length = 0;
+            document.getElementById('logDiv').innerHTML = '';
+            log('Log limpió', 'success');
+        }
+
+        function getMyCarmaristId() {
+            log('Obteniendo tu camarista ID...', 'info');
+            
+            // Intenta obtener del localStorage (más rápido)
+            const cachedId = localStorage.getItem('camarista_id');
+            if (cachedId) {
+                document.getElementById('testCamaristaId').value = cachedId;
+                log('✓ ID de camarista (desde cache): ' + cachedId, 'success');
+                document.getElementById('testCamaristaId').style.background = '#d4edda';
+                return;
+            }
+            
+            // Si no está en cache, intenta cargar desde mis_tareas.php
+            log('Cargando de mis_tareas.php...', 'info');
+            const iframe = document.createElement('iframe');
+            iframe.style.display = 'none';
+            iframe.onload = function() {
+                try {
+                    const camaristId = iframe.contentWindow.CAMARISTA_ID;
+                    if (camaristId) {
+                        document.getElementById('testCamaristaId').value = camaristId;
+                        log('✓ ID de camarista cargado: ' + camaristId, 'success');
+                        document.getElementById('testCamaristaId').style.background = '#d4edda';
+                    } else {
+                        log('⚠️ No se pudo obtener CAMARISTA_ID', 'warn');
+                    }
+                } catch (e) {
+                    log('Error: ' + e.message, 'error');
+                }
+                document.body.removeChild(iframe);
+            };
+            iframe.src = '/mis_tareas.php';
+            document.body.appendChild(iframe);
+        }
+
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('statusDiv');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+            statusDiv.style.display = 'block';
+        }
+
+        function checkClientStatus() {
+            log('Verificando estado del cliente...', 'info');
+
+            // 1. Cargar el cliente si no está disponible
+            if (typeof NotificationClient === 'undefined') {
+                const script = document.createElement('script');
+                script.src = '/assets/js/notification-client-polling.js?v=' + Date.now();
+                script.onload = () => {
+                    setTimeout(checkClientStatus, 500);
+                };
+                document.head.appendChild(script);
+                return;
+            }
+
+            // 2. Verificar estado
+            const status = {
+                'Client cargado': typeof wsNotificationClient !== 'undefined',
+                'Notification API': 'Notification' in window,
+                'Permiso': 'Notification' in window ? Notification.permission : 'N/A'
+            };
+
+            let html = '<strong>✓ Estado Global:</strong><br>';
+            for (const [key, value] of Object.entries(status)) {
+                html += `${key}: <strong>${value}</strong><br>`;
+            }
+
+            if (typeof wsNotificationClient !== 'undefined') {
+                const clientStatus = wsNotificationClient.getStatus();
+                html += '<br><strong>✓ Cliente de Notificaciones:</strong><br>';
+                html += `Conectado: <strong>${clientStatus.connected}</strong><br>`;
+                html += `Camarista ID: <strong>${clientStatus.camaristId || 'No conectado'}</strong><br>`;
+                html += `Dominio: <strong>${clientStatus.dominio || '-'}</strong><br>`;
+                html += `Polling Delay: <strong>${clientStatus.pollingDelay}ms</strong><br>`;
+
+                if (!clientStatus.connected) {
+                    log('⚠️ Cliente NO conectado. Intenta llamar a connect()', 'warn');
+                    html += '<br><strong>⚠️ El cliente no está conectado.</strong>';
+                } else {
+                    log('✓ Cliente conectado y haciendo polling', 'success');
+                }
+            } else {
+                log('❌ NotificationClient no cargó correctamente', 'error');
+            }
+
+            document.getElementById('clientStatus').innerHTML = html;
+        }
+
+        function updateUserIdInput() {
+            const userType = document.getElementById('testUserType').value;
+            const label = document.getElementById('testUserIdLabel');
+            const assignmentGroup = document.getElementById('assignmentTypeGroup');
+            const ticketFieldsGroup = document.getElementById('ticketFieldsGroup');
+            
+            if (userType === 'tecnico') {
+                label.textContent = 'ID Técnico Destino';
+                assignmentGroup.style.display = 'none';
+                ticketFieldsGroup.style.display = 'block';
+            } else {
+                label.textContent = 'ID Camarista Destino';
+                assignmentGroup.style.display = 'block';
+                ticketFieldsGroup.style.display = 'none';
+            }
+        }
+
+        async function getMyUserId() {
+            const userType = document.getElementById('testUserType').value;
+            
+            if (userType === 'camarista') {
+                const id = localStorage.getItem('camarista_id');
+                if (id) {
+                    document.getElementById('testUserId').value = id;
+                    log(`✓ ID de camarista cargado de localStorage: ${id}`, 'success');
+                } else {
+                    log('⚠️ No se encontró camarista_id en localStorage', 'warn');
+                }
+            } else {
+                const id = localStorage.getItem('tecnico_id');
+                if (id) {
+                    document.getElementById('testUserId').value = id;
+                    log(`✓ ID de técnico cargado de localStorage: ${id}`, 'success');
+                } else {
+                    log('⚠️ No se encontró tecnico_id en localStorage', 'warn');
+                }
+            }
+        }
+
+        async function sendTestNotification() {
+            const userType = document.getElementById('testUserType').value;
+            const userId = parseInt(document.getElementById('testUserId').value);
+            const title = document.getElementById('testTitle').value;
+            const body = document.getElementById('testBody').value;
+
+            if (!userId) {
+                showStatus(`⚠️ Ingresa un ID de ${userType} válido`, 'error');
+                return;
+            }
+
+            log(`📤 Enviando notificación a ${userType} ${userId}...`, 'info');
+
+            try {
+                const payload = {
+                    title: title,
+                    body: body,
+                    data: {
+                        test: true,
+                        timestamp: new Date().toISOString(),
+                        url: userType === 'tecnico' ? '/mis_tickets.php' : '/mis_tareas.php'
+                    }
+                };
+
+                // Agregar parámetros específicos según tipo de usuario
+                if (userType === 'tecnico') {
+                    payload.tecnico_id = userId;
+                    payload.type = 'ticket_assigned';
+                    payload.data.room = document.getElementById('testRoom').value;
+                    payload.data.code = document.getElementById('testCode').value;
+                    payload.data.type = 'ticket_assigned';
+                } else {
+                    payload.camarista_id = userId;
+                    payload.type = document.getElementById('testAssignmentType').value;
+                    payload.data.type = document.getElementById('testAssignmentType').value;
+                }
+
+                const response = await fetch('/api/send-notification-polling.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    log(`✓ Notificación enqueued exitosamente para ${userType} ${userId}`, 'success');
+                    showStatus(`✓ Notificación enviada. Debería llegar en los próximos 2 segundos.`, 'success');
+                } else {
+                    log(`❌ Error: ${result.error}`, 'error');
+                    showStatus(`❌ Error: ${result.error}`, 'error');
+                }
+            } catch (e) {
+                log(`❌ Error de red: ${e.message}`, 'error');
+                showStatus(`❌ Error: ${e.message}`, 'error');
+            }
+        }
+
+        async function checkNotificationFile() {
+            const userType = document.getElementById('checkUserType').value;
+            const userId = parseInt(document.getElementById('checkUserId').value);
+            
+            if (!userId) {
+                log(`⚠️ Ingresa un ID válido`, 'warn');
+                return;
+            }
+
+            const paramName = userType === 'tecnico' ? 'tecnico_id' : 'camarista_id';
+            log(`Verificando archivo de ${userType} ${userId}...`, 'info');
+
+            try {
+                const response = await fetch(`/api/get-notifications.php?${paramName}=${userId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    log(`✓ API respondió correctamente`, 'success');
+                    log(`Notificaciones enqueued: ${data.count}`, data.count > 0 ? 'success' : 'info');
+                    
+                    if (data.notifications && data.notifications.length > 0) {
+                        data.notifications.forEach((n, i) => {
+                            log(`├─ [${i+1}] ${n.title}`, 'success');
+                        });
+                    }
+                } else {
+                    log(`❌ Error API: ${data.error}`, 'error');
+                }
+            } catch (e) {
+                log(`❌ Error: ${e.message}`, 'error');
+            }
+        }
+
+        function downloadLogs() {
+            const text = logs.map(l => `[${l.timestamp}] [${l.type.toUpperCase()}] ${l.message}`).join('\n');
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'notifications-debug-' + new Date().toISOString().slice(0, 19) + '.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Auto-verificar al cargar
+        window.addEventListener('load', () => {
+            log('🚀 Página de debug cargada', 'success');
+            setTimeout(checkClientStatus, 1000);
+        });
+    </script>
+</body>
+</html>

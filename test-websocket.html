@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba WebSocket</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        h2 {
+            margin-bottom: 15px;
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+        
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0,123,255,.25);
+        }
+        
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #0056b3;
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .button-group button {
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .status.connected {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status.connecting {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+        
+        .log {
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+        
+        .log-time {
+            color: #999;
+            font-weight: bold;
+        }
+        
+        .log-info {
+            color: #007bff;
+        }
+        
+        .log-success {
+            color: #28a745;
+        }
+        
+        .log-error {
+            color: #dc3545;
+        }
+        
+        .log-warning {
+            color: #ffc107;
+        }
+        
+        .notification-demo {
+            background: #e7f3ff;
+            padding: 15px;
+            border-left: 4px solid #007bff;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        
+        .notification-demo h4 {
+            margin-bottom: 10px;
+            color: #007bff;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- PANEL CLIENTE -->
+        <div class="panel">
+            <h2>🔌 Cliente WebSocket</h2>
+            
+            <div id="status" class="status disconnected">
+                ⚫ Desconectado
+            </div>
+            
+            <div class="form-group">
+                <label>ID Camarista (para registrarse):</label>
+                <input type="number" id="camaristaId" value="5" min="1">
+            </div>
+            
+            <div class="form-group">
+                <label>Dominio:</label>
+                <input type="text" id="dominio" value="viaggio">
+            </div>
+            
+            <div class="button-group">
+                <button onclick="conectar()">🔗 Conectar</button>
+                <button onclick="desconectar()">❌ Desconectar</button>
+            </div>
+            
+            <div class="button-group" style="margin-top: 10px;">
+                <button onclick="ping()">📡 Ping</button>
+                <button onclick="limpiarLog()">🗑️ Limpiar Log</button>
+            </div>
+            
+            <h3 style="margin-top: 20px; font-size: 14px; margin-bottom: 10px;">📊 Log de Eventos:</h3>
+            <div id="log" class="log"></div>
+        </div>
+        
+        <!-- PANEL SERVIDOR -->
+        <div class="panel">
+            <h2>📤 Enviar Notificación</h2>
+            
+            <div class="form-group">
+                <label>ID Camarista a Notificar:</label>
+                <input type="number" id="notifyToId" value="5" min="1">
+            </div>
+            
+            <div class="form-group">
+                <label>Título:</label>
+                <input type="text" id="notifyTitle" value="Nueva Tarea Asignada" placeholder="Ej: Nueva Tarea">
+            </div>
+            
+            <div class="form-group">
+                <label>Mensaje:</label>
+                <textarea id="notifyBody" rows="3" placeholder="Ej: Habitación 201 - Limpieza Normal">Habitación 201 - Limpieza Normal</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>JSON con datos adicionales (opcional):</label>
+                <textarea id="notifyData" rows="3" placeholder='{"habitacion": "201", "tipo": "normal"}'>{}</textarea>
+            </div>
+            
+            <div class="button-group">
+                <button onclick="enviarNotificacion()">📬 Enviar Notificación</button>
+            </div>
+            
+            <div class="notification-demo">
+                <h4>💡 Cómo probar:</h4>
+                <ol style="padding-left: 20px; line-height: 1.8;">
+                    <li>Haz click en <strong>Conectar</strong> (lado izquierdo)</li>
+                    <li>Deberías ver "Registrado exitosamente" en el log</li>
+                    <li>Completa los datos en esta sección</li>
+                    <li>Haz click en <strong>Enviar Notificación</strong></li>
+                    <li>La notificación debe llegar al cliente</li>
+                </ol>
+            </div>
+            
+            <h3 style="margin-top: 20px; font-size: 14px; margin-bottom: 10px;">📋 Respuesta del Servidor:</h3>
+            <div id="response-log" class="log"></div>
+        </div>
+    </div>
+    
+    <script>
+        let ws = null;
+        let isConnected = false;
+        
+        // Auto-detectar URL del WebSocket
+        function getWebSocketUrl() {
+            // Usar el mismo dominio desde el que se carga la página
+            // Si está en https, usar wss; si está en http, usar ws
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const host = window.location.hostname;
+            return `${protocol}//${host}:8080`;
+        }
+        
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            
+            const time = new Date().toLocaleTimeString();
+            const typeClass = `log-${type}`;
+            
+            entry.innerHTML = `<span class="log-time">[${time}]</span> <span class="${typeClass}">${message}</span>`;
+            logDiv.appendChild(entry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        function updateStatus(connected) {
+            isConnected = connected;
+            const statusDiv = document.getElementById('status');
+            
+            if (connected) {
+                statusDiv.className = 'status connected';
+                statusDiv.innerHTML = '🟢 Conectado';
+            } else {
+                statusDiv.className = 'status disconnected';
+                statusDiv.innerHTML = '⚫ Desconectado';
+            }
+        }
+        
+        function conectar() {
+            if (isConnected) {
+                log('Ya está conectado', 'warning');
+                return;
+            }
+            
+            const url = getWebSocketUrl();
+            const camaristaId = document.getElementById('camaristaId').value;
+            const dominio = document.getElementById('dominio').value;
+            
+            log(`Conectando a ${url}...`, 'info');
+            updateStatus(false);
+            document.getElementById('status').className = 'status connecting';
+            document.getElementById('status').innerHTML = '🟡 Conectando...';
+            
+            try {
+                ws = new WebSocket(url);
+                
+                ws.onopen = function() {
+                    log('✅ WebSocket establecido', 'success');
+                    
+                    // Registrarse
+                    const registerMsg = {
+                        type: 'register',
+                        camarista_id: parseInt(camaristaId),
+                        dominio: dominio
+                    };
+                    
+                    ws.send(JSON.stringify(registerMsg));
+                    log(`📤 Registrando como camarista ${camaristaId}...`, 'info');
+                };
+                
+                ws.onmessage = function(event) {
+                    const data = JSON.parse(event.data);
+                    
+                    if (data.type === 'registered') {
+                        log(`✅ Registrado exitosamente (Camarista ${data.camarista_id})`, 'success');
+                        updateStatus(true);
+                    } else if (data.type === 'notification') {
+                        log(`📨 NOTIFICACIÓN RECIBIDA`, 'success');
+                        log(`   📌 Título: ${data.title}`, 'success');
+                        log(`   📝 Mensaje: ${data.body}`, 'success');
+                        log(`   ⏰ Hora: ${data.timestamp}`, 'info');
+                        
+                        // Mostrar notificación del navegador
+                        if ('Notification' in window && Notification.permission === 'granted') {
+                            new Notification(data.title, {
+                                body: data.body,
+                                icon: '/assets/icons/icon-192x192.png'
+                            });
+                        }
+                    } else if (data.type === 'pong') {
+                        log(`📡 Pong recibido`, 'info');
+                    } else if (data.type === 'registered') {
+                        log(`✅ Registrado: ${JSON.stringify(data)}`, 'success');
+                        updateStatus(true);
+                    } else {
+                        log(`↔️ Mensaje recibido: ${JSON.stringify(data)}`, 'info');
+                    }
+                };
+                
+                ws.onerror = function(error) {
+                    log(`❌ Error de WebSocket: ${error}`, 'error');
+                    updateStatus(false);
+                };
+                
+                ws.onclose = function() {
+                    log(`🔴 Conexión cerrada`, 'warning');
+                    updateStatus(false);
+                };
+                
+            } catch (e) {
+                log(`❌ Error al conectar: ${e.message}`, 'error');
+                updateStatus(false);
+            }
+        }
+        
+        function desconectar() {
+            if (ws) {
+                ws.close();
+                ws = null;
+                updateStatus(false);
+                log('Desconectado manualmente', 'warning');
+            }
+        }
+        
+        function ping() {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                log('No hay conexión activa', 'error');
+                return;
+            }
+            
+            ws.send(JSON.stringify({ type: 'ping' }));
+            log('📡 Ping enviado', 'info');
+        }
+        
+        function enviarNotificacion() {
+            const camaristaId = document.getElementById('notifyToId').value;
+            const title = document.getElementById('notifyTitle').value;
+            const body = document.getElementById('notifyBody').value;
+            let data = {};
+            
+            try {
+                data = JSON.parse(document.getElementById('notifyData').value);
+            } catch (e) {
+                log('⚠️ JSON inválido en datos adicionales', 'warning');
+            }
+            
+            if (!camaristaId || !title || !body) {
+                log('❌ Completa todos los campos requeridos', 'error');
+                return;
+            }
+            
+            const payload = {
+                type: 'notify',
+                camarista_id: parseInt(camaristaId),
+                title: title,
+                body: body,
+                data: data
+            };
+            
+            log(`Enviando notificación a camarista ${camaristaId}...`, 'info');
+            
+            // Enviar vía HTTP al endpoint del servidor
+            fetch('/api/send-notification.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(response => response.json())
+            .then(result => {
+                const responseDiv = document.getElementById('response-log');
+                const entry = document.createElement('div');
+                entry.className = 'log-entry';
+                
+                if (result.success) {
+                    entry.innerHTML = `<span class="log-success">✅ Notificación enviada exitosamente</span><br><span class="log-info">${JSON.stringify(result, null, 2)}</span>`;
+                    log(`✅ Notificación enviada exitosamente`, 'success');
+                } else {
+                    entry.innerHTML = `<span class="log-error">❌ Error: ${result.error}</span>`;
+                    log(`❌ Error: ${result.error}`, 'error');
+                }
+                
+                responseDiv.appendChild(entry);
+                responseDiv.scrollTop = responseDiv.scrollHeight;
+            })
+            .catch(error => {
+                log(`❌ Error en request: ${error}`, 'error');
+            });
+        }
+        
+        function limpiarLog() {
+            document.getElementById('log').innerHTML = '';
+            log('Log limpiado', 'info');
+        }
+        
+        // Pedir permisos de notificación
+        function pedirPermisos() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+        }
+        
+        // Al cargar la página
+        window.addEventListener('load', () => {
+            log('Página cargada', 'info');
+            log(`WebSocket URL: ${getWebSocketUrl()}`, 'info');
+            pedirPermisos();
+        });
+    </script>
+</body>
+</html>

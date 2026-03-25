@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Guía de Debugging - Push Notifications</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; max-width: 900px; margin: 0 auto; padding: 20px; background: #f5f5f5; }
+        .container { background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h1, h2, h3 { color: #1a237e; }
+        h2 { border-bottom: 3px solid #1a237e; padding-bottom: 10px; }
+        code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; font-family: monospace; }
+        pre { background: #efefef; padding: 15px; border-radius: 4px; overflow-x: auto; border-left: 4px solid #1a237e; }
+        .error-box { background: #ffebee; padding: 15px; border-left: 4px solid #f44336; border-radius: 4px; margin: 15px 0; }
+        .success-box { background: #e8f5e9; padding: 15px; border-left: 4px solid #4caf50; border-radius: 4px; margin: 15px 0; }
+        .warning-box { background: #fff3cd; padding: 15px; border-left: 4px solid #ffc107; border-radius: 4px; margin: 15px 0; }
+        ul { padding-left: 20px; }
+        li { margin-bottom: 10px; }
+        .step { background: #f9f9f9; padding: 15px; border-radius: 4px; margin: 15px 0; border-left: 4px solid #2196F3; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Guía de Debugging: "Registration failed - push service error"</h1>
+        
+        <h2>❌ El Problema</h2>
+        <div class="error-box">
+            <strong>Error:</strong> <code>Registration failed - push service error</code><br>
+            <strong>Ubicación:</strong> Al intentar crear suscripción push en <code>pushManager.subscribe()</code><br>
+            <strong>Causa Raíz:</strong> El Service Worker no está registrado correctamente o no está activo
+        </div>
+        
+        <h2>✅ Soluciones (En Orden)</h2>
+        
+        <div class="step">
+            <h3>Paso 1: Verificar que el Service Worker está registrado</h3>
+            <p>Abre la consola del navegador (F12) y corre:</p>
+            <pre>navigator.serviceWorker.getRegistrations().then(regs => {
+    console.log('SW registrados:', regs.length);
+    regs.forEach(r => console.log('Scope:', r.scope, 'Active:', !!r.active));
+});</pre>
+            <p><strong>Esperado:</strong> Debe mostrar al menos 1 SW con <code>Active: true</code></p>
+            <p><strong>Si no aparecen SWs:</strong> Recarga la página (<code>F5</code>) primero</p>
+        </div>
+        
+        <div class="step">
+            <h3>Paso 2: Verificar que el archivo sw.js está accesible</h3>
+            <pre>fetch('sw.js').then(r => {
+    console.log('SW.js status:', r.status);
+    return r.text();
+}).then(text => {
+    console.log('SW.js size:', text.length, 'bytes');
+});</pre>
+            <p><strong>Esperado:</strong> Status 200 y un tamaño > 0</p>
+            <p><strong>Si falla:</strong> El archivo <code>sw.js</code> no existe o tiene permisos incorrectos</p>
+        </div>
+        
+        <div class="step">
+            <h3>Paso 3: Verificar contenido del sw.js</h3>
+            <pre>fetch('sw.js').then(r => r.text()).then(text => {
+    if (text.includes('push')) {
+        console.log('✓ SW tiene soporte para push');
+    } else {
+        console.error('✗ SW no tiene soporte para push');
+    }
+});</pre>
+        </div>
+        
+        <div class="step">
+            <h3>Paso 4: Forzar actualización del Service Worker</h3>
+            <p>El browser puede estar cachando una versión vieja del SW. Intenta:</p>
+            <ol>
+                <li>Abre DevTools (F12) → Application → Service Workers</li>
+                <li>Marca "Update on reload"</li>
+                <li>Recarga la página (Ctrl+Shift+R para hard refresh)</li>
+                <li>Intenta suscribirse de nuevo</li>
+            </ol>
+        </div>
+        
+        <div class="step">
+            <h3>Paso 5: Verificar errores en la consola del SW</h3>
+            <p>En DevTools → Application → Service Workers → Inspect</p>
+            <p>Busca errores rojo. Algunos problemas comunes:</p>
+            <ul>
+                <li><code>TypeError: Cannot read property 'execute' of undefined</code> → Problema con Database.php</li>
+                <li><code>Uncaught SyntaxError</code> → Error en código JavaScript del SW</li>
+                <li><code>404 errors</code> → Archivos requeridos no encontrados</li>
+            </ul>
+        </div>
+        
+        <div class="step">
+            <h3>Paso 6: Limpiar datos del navegador</h3>
+            <p>A veces los datos cacheados apuntan a versiones viejas:</p>
+            <ol>
+                <li>DevTools → Application → Clear storage → ☑️ Unregister service workers</li>
+                <li>Marca "all" y presiona "Clear site data"</li>
+                <li>Recarga la página</li>
+                <li>Intenta suscribirse</li>
+            </ol>
+        </div>
+        
+        <h2>🔍 Diagnóstico Avanzado</h2>
+        
+        <div class="warning-box">
+            <h3>Verificar que el navegador soporta Push Notifications</h3>
+            <pre>const supported = 'serviceWorker' in navigator && 
+                  'PushManager' in window &&
+                  'Notification' in window;
+console.log('Push supported:', supported);</pre>
+            <p><strong>Navegadores soportados:</strong></p>
+            <ul>
+                <li>✓ Chrome 50+</li>
+                <li>✓ Firefox 44+</li>
+                <li>✓ Edge 17+</li>
+                <li>✓ Opera 37+</li>
+                <li>✗ Safari (no soporta Web Push)</li>
+                <li>✗ Internet Explorer (no soporta)</li>
+            </ul>
+        </div>
+        
+        <div class="warning-box">
+            <h3>Si HTTPS es requerido</h3>
+            <p>Service Workers Solo funcionan en:</p>
+            <ul>
+                <li>✓ https://mi-sitio.com (production)</li>
+                <li>✓ http://localhost (development)</li>
+                <li>✗ http://192.168.1.100 (IP sin SSL)</li>
+                <li>✗ http://mi-sitio.local (no-localhost)</li>
+            </ul>
+            <p><strong>Tu sitio está en:</strong> <code id="currentUrl"></code></p>
+        </div>
+        
+        <h2>📋 Checklist Final</h2>
+        <div class="success-box">
+            <input type="checkbox"> Navegador soporta Service Workers<br>
+            <input type="checkbox"> Navegador soporta PushManager<br>
+            <input type="checkbox"> Navegador soporta Notifications API<br>
+            <input type="checkbox"> El sitio usa HTTPS o localhost<br>
+            <input type="checkbox"> sw.js está en la raíz (/sw.js)<br>
+            <input type="checkbox"> sw.js tiene contenido válido<br>
+            <input type="checkbox"> Service Worker está ACTIVE (no Installing o Waiting)<br>
+            <input type="checkbox"> Permiso de notificaciones está GRANTED<br>
+            <input type="checkbox"> VAPID key está configurada en BD<br>
+            <input type="checkbox"> La tabla push_subscriptions existe
+        </div>
+        
+        <h2>🆘 Si Nada Funciona</h2>
+        <p>Recopila este info y reporta al soporte:</p>
+        <pre id="debugInfo">Cargando información...</pre>
+        
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; text-align: center; color: #666;">
+            <p><small>Guía última actualización: Marzo 2026</small></p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('currentUrl').textContent = window.location.origin;
+        
+        const debugInfo = {
+            url: window.location.href,
+            userAgent: navigator.userAgent.substring(0, 100),
+            swSupported: 'serviceWorker' in navigator,
+            pushSupported: 'PushManager' in window,
+            notifSupported: 'Notification' in window,
+            https: window.location.protocol === 'https:',
+            timestamp: new Date().toISOString()
+        };
+        
+        // Agregar info adicional
+        navigator.serviceWorker.getRegistrations().then(regs => {
+            debugInfo.swCount = regs.length;
+            debugInfo.swActive = regs.some(r => r.active);
+            document.getElementById('debugInfo').textContent = JSON.stringify(debugInfo, null, 2);
+        }).catch(() => {
+            document.getElementById('debugInfo').textContent = JSON.stringify(debugInfo, null, 2);
+        });
+    </script>
+</body>
+</html>

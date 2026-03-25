@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>🔑 Importar VAPID Keys - Método Manual</title>
+    <style>
+        * { margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: #fff; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 { color: #00d4ff; text-align: center; font-size: 28px; }
+        .step { background: rgba(0,0,0,0.5); border-left: 4px solid #00d4ff; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .step h2 { color: #00d4ff; margin: 0 0 15px 0; font-size: 20px; }
+        textarea { width: 100%; height: 80px; padding: 10px; background: #000; color: #0f0; border: 1px solid #0f0; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 12px; margin: 10px 0; box-sizing: border-box; }
+        button { background: #0066cc; color: white; border: none; padding: 12px 24px; border-radius: 4px; cursor: pointer; font-size: 14px; margin: 10px 0; }
+        button:hover { background: #0055bb; }
+        .success { background: rgba(0, 255, 0, 0.2); border-left-color: #00ff00; }
+        a { color: #00d4ff; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .code { background: #222; padding: 10px; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 12px; margin: 10px 0; }
+        .info-box { background: rgba(255, 200, 0, 0.15); border-left: 3px solid #ffcc00; padding: 15px; border-radius: 4px; margin: 15px 0; }
+        label { display: block; margin-top: 15px; font-weight: bold; color: #ccc; }
+        input { width: 100%; padding: 8px; background: #333; color: #fff; border: 1px solid #666; border-radius: 4px; box-sizing: border-box; }
+        #status { margin-top: 20px; padding: 15px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔑 Importar Claves VAPID - Método Manual</h1>
+        
+        <div class="info-box">
+            <strong>⚠️ Problema detectado:</strong> Tu servidor IIS no ejecuta PHP. Usaremos un método alternativo.
+            <br><strong>Solución:</strong> Pon claves manualmente en la base de datos SQL.
+        </div>
+        
+        <!-- PASO 1: Generar claves online -->
+        <div class="step success">
+            <h2>Paso 1: Generar Claves Online</h2>
+            <p>Ve a esta página y presiona "Generate":</p>
+            <p style="font-size: 16px; margin-top: 10px;"><a href="https://vapidkey.com/" target="_blank">👉 https://vapidkey.com/</a></p>
+            <p style="color: #888; margin-top: 10px;">Se abrirá en una nueva pestaña</p>
+        </div>
+        
+        <!-- PASO 2: Copiar claves -->
+        <div class="step">
+            <h2>Paso 2: Ingresa las Claves Aquí</h2>
+            <p>Copia y pega las claves generadas en vapidkey.com:</p>
+            
+            <label for="pubKey">Public Key (base64url):</label>
+            <textarea id="pubKey" placeholder="BFq_p8q72E0yYZDG6EZ6qoPKz84h5VZH4HBdSfpTKEbBJVvmUJFwkL2l0kpTvJlWZI6dqcVwYX53eV_j_pFXz-E"></textarea>
+            
+            <label for="privKey">Private Key (base64url):</label>
+            <textarea id="privKey" placeholder="4vKb0xSWN_rJr2Z8RpVGmEV-EHqPG1NElVrPcN71oq4"></textarea>
+            
+            <button onclick="generateSQL()">Generar SQL para insertar en BD</button>
+            <button onclick="usarTestKeys()" style="background: #ff8800;">O usar Claves TEST</button>
+        </div>
+        
+        <!-- PASO 3: SQL para base de datos -->
+        <div class="step">
+            <h2>Paso 3: Ejecutar SQL en tu Base de Datos</h2>
+            <p>Copia el SQL de abajo y ejecútalo en tu gestor de BD (phpMyAdmin, Workbench, etc):</p>
+            
+            <div id="sqlOutput" class="code" style="min-height: 100px; display: none; white-space: pre-wrap; max-height: 200px; overflow-y: auto;">
+                (El SQL aparecerá aquí)
+            </div>
+            
+            <p id="instructions" style="margin-top: 15px; display: none;">
+                <strong>Instrucciones:</strong><br>
+                1. Abre phpMyAdmin o tu gestor de BD de viaggio<br>
+                2. Abre pestaña "SQL"<br>
+                3. Pega el código de arriba<br>
+                4. Presiona "Ejecutar"<br>
+                5. Deberías ver "Consulta ejecutada correctamente"
+            </p>
+        </div>
+        
+        <!-- PASO 4: Test -->
+        <div class="step">
+            <h2>Paso 4: Verificar que Funcionó</h2>
+            <p>Después de ejecutar el SQL:</p>
+            <ol style="margin-left: 20px;">
+                <li>Recarga tu navegador (Ctrl+Shift+R)</li>
+                <li>Abre <a href="/push-test.html" target="_blank">/push-test.html</a></li>
+                <li>Ve a sección "4️⃣ Suscribirse"</li>
+                <li>Presiona "Intentar Suscribir"</li>
+                <li>¿Dice "✓ Suscripción guardada"? → ¡ÉXITO!</li>
+            </ol>
+        </div>
+        
+        <div id="status"></div>
+    </div>
+    
+    <script>
+        function generateSQL() {
+            const pubKey = document.getElementById('pubKey').value.trim();
+            const privKey = document.getElementById('privKey').value.trim();
+            
+            if (!pubKey || !privKey) {
+                showStatus('Debes ingresar ambas claves', 'error');
+                return;
+            }
+            
+            if (pubKey.length < 80) {
+                showStatus('Public key muy corta (esperado ~87 chars)', 'error');
+                return;
+            }
+            
+            // Validar formato base64url
+            const isValidBase64URL = /^[A-Za-z0-9_-]+$/.test(pubKey) && /^[A-Za-z0-9_-]+$/.test(privKey);
+            if (!isValidBase64URL) {
+                showStatus('Las claves deben estar en formato base64url (solo a-z, A-Z, 0-9, -, _)', 'error');
+                return;
+            }
+            
+            // Escapar comillas simples para SQL
+            const pubKeySql = pubKey.replace(/'/g, "''");
+            const privKeySql = privKey.replace(/'/g, "''");
+            
+            const sql = `-- Estructura correcta para tabla pwa_config con campos (id, clave, valor, descripcion, created_at, updated_at)
+-- Insertar o actualizar claves VAPID
+
+-- Primero, eliminar claves viejas si existen
+DELETE FROM pwa_config WHERE clave IN ('vapid_public_key', 'vapid_private_key');
+
+-- Insertar nuevas claves
+INSERT INTO pwa_config (clave, valor, descripcion, created_at, updated_at) 
+VALUES 
+    ('vapid_public_key', '${pubKeySql}', 'Public key para Web Push VAPID', NOW(), NOW()),
+    ('vapid_private_key', '${privKeySql}', 'Private key para Web Push VAPID', NOW(), NOW());
+
+-- Verificar que se guardaron correctamente:
+SELECT id, clave, valor, descripcion, created_at, updated_at 
+FROM pwa_config 
+WHERE clave LIKE 'vapid_%' 
+ORDER BY id;`;
+            
+            document.getElementById('sqlOutput').textContent = sql;
+            document.getElementById('sqlOutput').style.display = 'block';
+            document.getElementById('instructions').style.display = 'block';
+            
+            showStatus('✓ SQL generado para tu estructura de tabla. Cópialo y ejecútalo en phpMyAdmin', 'success');
+        }
+        
+        function usarTestKeys() {
+            const testPub = 'BFq_p8q72E0yYZDG6EZ6qoPKz84h5VZH4HBdSfpTKEbBJVvmUJFwkL2l0kpTvJlWZI6dqcVwYX53eV_j_pFXz-E';
+            const testPriv = '4vKb0xSWN_rJr2Z8RpVGmEV-EHqPG1NElVrPcN71oq4';
+            
+            document.getElementById('pubKey').value = testPub;
+            document.getElementById('privKey').value = testPriv;
+            
+            showStatus('⚠️ Claves TEST cargadas. SOLO para debugging. Presiona botón azul arriba.', 'warning');
+        }
+        
+        function showStatus(message, type = 'info') {
+            const elem = document.getElementById('status');
+            let bgColor = 'rgba(0, 150, 200, 0.2)';
+            let borderColor = '#00c8ff';
+            
+            if (type === 'error') {
+                bgColor = 'rgba(255, 68, 68, 0.2)';
+                borderColor = '#ff4444';
+            } else if (type === 'success') {
+                bgColor = 'rgba(0, 255, 0, 0.2)';
+                borderColor = '#00ff00';
+            } else if (type === 'warning') {
+                bgColor = 'rgba(255, 200, 0, 0.2)';
+                borderColor = '#ffcc00';
+            }
+            
+            elem.style.background = bgColor;
+            elem.style.borderLeft = `3px solid ${borderColor}`;
+            elem.style.padding = '15px';
+            elem.style.borderRadius = '4px';
+            elem.textContent = message;
+        }
+        
+        // Al cargar, mostrar instrucciones
+        window.addEventListener('load', () => {
+            showStatus('Ingresa tus claves VAPID de vapidkey.com', 'info');
+        });
+    </script>
+</body>
+</html>

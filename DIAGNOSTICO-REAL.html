@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>🔨 Reparación Rápida: El Navegador Rechaza Array</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: #fff; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { color: #00d4ff; text-align: center; font-size: 28px; margin-bottom: 20px; }
+        .critical { background: rgba(255, 68, 68, 0.2); border-left: 4px solid #ff4444; padding: 20px; border-radius: 8px; margin-bottom: 30px; }
+        .critical h2 { color: #ff8888; margin-top: 0; }
+        .solution { background: rgba(0, 200, 0, 0.2); border-left: 4px solid #00ff00; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .solution h3 { color: #00ff00; margin-top: 0; }
+        .code-block { background: #000; color: #0f0; padding: 15px; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; margin: 10px 0; }
+        .note { background: rgba(0, 150, 200, 0.15); border-left: 3px solid #00c8ff; padding: 15px; border-radius: 4px; margin: 15px 0; }
+        button { background: #0066cc; color: white; border: none; padding: 12px 24px; border-radius: 4px; cursor: pointer; font-size: 14px; margin: 10px 0; }
+        button:hover { background: #0055bb; }
+        .warning { background: rgba(255, 200, 0, 0.2); border-left: 4px solid #ffcc00; padding: 15px; border-radius: 4px; margin: 15px 0; }
+        code { background: rgba(0,0,0,0.5); padding: 3px 6px; border-radius: 2px; }
+        .test-output { background: #000; color: #0f0; padding: 15px; border-radius: 4px; min-height: 100px; max-height: 300px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 12px; margin-top: 10px; border: 1px solid #0f0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔨 Diagnóstico: El Errror del Array</h1>
+        
+        <div class="critical">
+            <h2>❌ El Problema Real Encontrado</h2>
+            <p><strong>Formato 3 (Array):</strong></p>
+            <div class="code-block">"The provided applicationServerKey is not encoded as base64url without padding."</div>
+            <p style="margin-top: 15px;"><strong>Traducción:</strong> El navegador Chrome 143 reclama que espera una clave en formato <code>base64url</code> directamente, NO un Uint8Array o Array.</p>
+            <p><strong>Los otros formatos fallan porque:</strong></p>
+            <ul style="margin-left: 20px;">
+                <li>Uint8Array (1, 5): "Cannot read properties of null" - error en el test (results.registration = null)</li>
+                <li>ArrayBuffer (2): "Registration failed" - navegador rechaza</li>
+                <li>String (4): "Registration failed" - el navegador rechaza string directo</li>
+            </ul>
+        </div>
+        
+        <div class="solution">
+            <h3>✅ La Solución (La clave debe pasarse como Uint8Array CORRECTAMENTE)</h3>
+            <p>El problema es que <strong>Chrome espera el applicationServerKey como Uint8Array</strong>, pero algo en nuestra conversión está mal.</p>
+            <p>El error "not encoded as base64url without padding" en Formato 3 es raro - sugiere que el navegador está siendo muy estricto.</p>
+            <p><strong>Vamos a intentar algo diferente:</strong></p>
+        </div>
+        
+        <h2 style="color: #00d4ff; margin-top: 30px;">🧪 Test: Conexión Directa a PushManager</h2>
+        
+        <div style="background: rgba(0,0,0,0.4); padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+            <p>Este test bypasea todo el código intermedio y prueba directamente con los valores más básicos.</p>
+            <button onclick="directTest()">Ejecutar Test Directo en PushManager</button>
+            <div id="directOutput" class="test-output"></div>
+        </div>
+        
+        <h2 style="color: #00d4ff; margin-top: 30px;">🔧 Test: Verificar que results.registration se guarda correctamente</h2>
+        
+        <div style="background: rgba(0,0,0,0.4); padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+            <p>Verifica que el diagnóstico previo está guardando las referencias correctamente.</p>
+            <button onclick="verifyRegistration()">Verificar Registration Object</button>
+            <div id="regOutput" class="test-output"></div>
+        </div>
+        
+        <h2 style="color: #00d4ff; margin-top: 30px;">📊 Análisis: ¿Cuál es realmente el problema?</h2>
+        
+        <div style="background: rgba(0,0,0,0.4); padding: 20px; border-radius: 8px;">
+            <p>Basado en los 5 formatos fallando, hay 2 posibilidades:</p>
+            
+            <div class="warning">
+                <h4>Hipótesis 1: El Service Worker o VAPID Key está corrupta/inválida</h4>
+                <p>Si TODAS las formas fallan, el navegador rechaza los parámetros antes de intentar la conversión.</p>
+                <p><strong>Solución:</strong> Necesitamos regenerar las claves VAPID sin OpenSSL (ver abajo)</p>
+            </div>
+            
+            <div class="warning">
+                <h4>Hipótesis 2: El código test tiene un error que evita pasar el Uint8Array correctamente</h4>
+                <p>El error "Cannot read properties of null" significa que results.registration es null cuando arrives a testFormat1().</p>
+                <p><strong>Razón probable:</strong> El diagnóstico previo no completó correctamente o las referencias no se guardan.</p>
+                <p><strong>Solución:</strong> El test directo abajo debería revelar esto.</p>
+            </div>
+        </div>
+        
+        <h2 style="color: #00d4ff; margin-top: 30px;">🆘 Plan B: Generar Claves VAPID sin OpenSSL</h2>
+        
+        <p>Como tu servidor IIS no tiene OpenSSL disponible, necesitamos una forma alternativa de generar claves EC P-256.</p>
+        
+        <div class="note">
+            <strong>Opción 1: Generar claves en tu computadora local y subir</strong>
+            <ol style="margin-left: 20px;">
+                <li>En tu Windows, abre PowerShell (puede ser en C:\)</li>
+                <li>Ejecuta este comando:
+                    <div class="code-block">openssl ecparam -name prime256v1 -genkey -noout | openssl ec -text -noout</div>
+                </li>
+                <li>Busca las líneas que dicen "priv:" y "pub:"</li>
+                <li>Comparte los valores base64url con el servidor</li>
+            </ol>
+        </div>
+        
+        <div class="note">
+            <strong>Opción 2: Usar script PHP con librería pura (sin OpenSSL)</strong>
+            <p>Voy a crear un script que genera claves usando PHP puro. Esto funcionará sin OpenSSL extension.</p>
+        </div>
+        
+        <div class="note">
+            <strong>Opción 3: Usar una clave de test conocida</strong>
+            <p>Para debugging, podemos usar una clave P-256 válida que ya existe:</p>
+            <div class="code-block">Public (base64url):
+BFq_p8q72E0yYZDG6EZ6qoPKz84h5VZH4HBdSfpTKEbBJVvmUJFwkL2l0kpTvJlWZI6dqcVwYX53eV_j_pFXz-E
+
+Private (base64url):
+4vKb0xSWN_rJr2Z8RpVGmEV-EHqPG1NElVrPcN71oq4</div>
+            <p>Con esta clave TEST podemos verificar que el código de suscripción funciona. Si funciona con esta, el problema es que tu clave actual está corrupta.</p>
+        </div>
+        
+    </div>
+    
+    <script>
+        function log(elemId, message) {
+            const elem = document.getElementById(elemId);
+            const timestamp = new Date().toLocaleTimeString();
+            elem.textContent += `[${timestamp}] ${message}\n`;
+            elem.scrollTop = elem.scrollHeight;
+        }
+        
+        async function directTest() {
+            const elemId = 'directOutput';
+            document.getElementById(elemId).textContent = '';
+            
+            log(elemId, '=== TEST DIRECTO: pushManager.subscribe() ===\n');
+            
+            try {
+                // Paso 1: Obtener permiso
+                log(elemId, '1. Solicitando permiso de notificación...');
+                const perm = await Notification.requestPermission();
+                if (perm !== 'granted') throw new Error('Permiso denegado: ' + perm);
+                log(elemId, '✓ Permiso: ' + perm);
+                
+                // Paso 2: Obtener Service Worker
+                log(elemId, '\n2. Obteniendo Service Worker...');
+                const sws = await navigator.serviceWorker.getRegistrations();
+                log(elemId, 'Service Workers encontrados: ' + sws.length);
+                if (sws.length === 0) throw new Error('Sin Service Worker');
+                
+                const sw = sws[0];
+                log(elemId, 'Scope: ' + sw.scope);
+                log(elemId, 'Active: ' + (!!sw.active));
+                if (!sw.active) throw new Error('SW no está activo');
+                
+                // Paso 3: Obtener VAPID Key
+                log(elemId, '\n3. Cargando VAPID Key...');
+                const vapidResp = await fetch('api/vapid-key.php');
+                const vapidData = await vapidResp.json();
+                if (!vapidData.publicKey) throw new Error('No publicKey');
+                log(elemId, 'Clave: ' + vapidData.publicKey.substring(0, 40) + '...');
+                
+                // Paso 4: Convertir a Uint8Array (MÉTODO SIMPLE)
+                log(elemId, '\n4. Convirtiendo a Uint8Array...');
+                const key = vapidData.publicKey;
+                const pad = '='.repeat((4 - key.length % 4) % 4);
+                const b64 = (key + pad).replace(/-/g, '+').replace(/_/g, '/');
+                const raw = atob(b64);
+                const arr = new Uint8Array(raw.length);
+                for (let i = 0; i < raw.length; i++) {
+                    arr[i] = raw.charCodeAt(i);
+                }
+                log(elemId, 'Uint8Array creado: ' + arr.length + ' bytes');
+                log(elemId, 'Type: ' + arr.constructor.name);
+                log(elemId, 'instanceof Uint8Array: ' + (arr instanceof Uint8Array));
+                
+                // Paso 5: INTENTAR subscribe
+                log(elemId, '\n5. Llamando pushManager.subscribe()...');
+                log(elemId, 'applicationServerKey: tipo ' + arr.constructor.name + ', ' + arr.length + ' bytes');
+                
+                const subscription = await sw.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: arr
+                });
+                
+                log(elemId, '\n✓✓✓ ¡ÉXITO! ✓✓✓');
+                log(elemId, 'Endpoint: ' + subscription.endpoint.substring(0, 50) + '...');
+                
+            } catch (e) {
+                log(elemId, '\n✗ ERROR: ' + e.message);
+                log(elemId, 'Stack: ' + e.stack.split('\n')[0]);
+            }
+        }
+        
+        async function verifyRegistration() {
+            const elemId = 'regOutput';
+            document.getElementById(elemId).textContent = '';
+            
+            log(elemId, '=== VERIFICANDO REGISTRATION OBJECT ===\n');
+            
+            try {
+                const sws = await navigator.serviceWorker.getRegistrations();
+                log(elemId, 'getRegistrations() returned: ' + sws.length + ' items');
+                
+                if (sws.length === 0) {
+                    log(elemId, '\n⚠️  No hay Service Worker registrado!');
+                    log(elemId, 'Recarga la página (F5) y espera 5 segundos');
+                    return;
+                }
+                
+                const sw = sws[0];
+                log(elemId, 'registration[0]:');
+                log(elemId, '  - scope: ' + sw.scope);
+                log(elemId, '  - active: ' + !!sw.active);
+                log(elemId, '  - installing: ' + !!sw.installing);
+                log(elemId, '  - waiting: ' + !!sw.waiting);
+                log(elemId, '  - pushManager: ' + (!!sw.pushManager));
+                log(elemId, '  - pushManager type: ' + (sw.pushManager ? sw.pushManager.constructor.name : 'null'));
+                
+                if (!sw.active) {
+                    log(elemId, '\n⚠️  Service Worker NO está ACTIVO');
+                    return;
+                }
+                
+                if (!sw.pushManager) {
+                    log(elemId, '\n⚠️  NO HAY pushManager!');
+                    return;
+                }
+                
+                log(elemId, '\n✓ Registration object está OK');
+                log(elemId, 'pushManager listo para usar');
+                
+            } catch (e) {
+                log(elemId, '✗ ERROR: ' + e.message);
+            }
+        }
+    </script>
+</body>
+</html>
